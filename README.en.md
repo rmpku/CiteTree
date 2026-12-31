@@ -27,6 +27,9 @@ Unzip the [download](https://github.com/rmpku/CiteTree/archive/refs/heads/main.z
 | :--- | :--- |
 | `start_windows.bat` | `start_mac.command` |
 
+> [!IMPORTANT]
+> **First launch blocked on Mac?** If macOS cannot verify the developer after you double-click `start_mac.command`, first confirm that you trust the download. Go to **System Settings → Privacy & Security → Security**, find the launcher, choose **Open Anyway**, and authenticate if prompted. If the option is missing, try opening the launcher again and return to Settings. [Apple Support](https://support.apple.com/en-us/guide/mac-help/mh40616/mac)
+
 1. **🌐 Choose a language.** CiteTree opens in Chinese. Select **English** at the top right to switch.
 2. **🔍 Find your papers.** Select **Start analysis** and enter a title, DOI, or Google Scholar profile.
 3. **⚙️ Choose a model.** Use your signed-in **Codex CLI** or a **compatible API**. For a citation list only, clear **External citation analysis**.

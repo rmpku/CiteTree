@@ -15,6 +15,16 @@ Chinese is the default. Select **English** in the top right. The browser remembe
 
 ![Citation trends and sentiment in the sample report](overview.png)
 
+### If macOS blocks the first launch
+
+If macOS cannot verify the developer, continue only if you trust the source of the download. If macOS reports malware or a damaged file, stop instead.
+
+1. Double-click `start_mac.command` in the extracted folder and dismiss the verification alert.
+2. Open **Apple menu → System Settings → Privacy & Security** and scroll to **Security**.
+3. Find the message for `start_mac.command`. Click **Open** if shown, then **Open Anyway**. Confirm with your Mac login credentials if prompted.
+
+This option appears for about an hour after a blocked attempt. If it disappears, double-click the launcher again and return to Settings. The exception applies to this launcher. [Apple Support](https://support.apple.com/en-us/guide/mac-help/mh40616/mac)
+
 ## Choose a model
 
 Open **Models** to set the default for new projects. You can change the model and reasoning effort for a single submission or when resuming an analysis. Existing results keep their original settings.
