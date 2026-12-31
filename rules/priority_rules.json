@@ -1,0 +1,36 @@
+{
+  "min_h_index": 50,
+  "conferences": {
+    "ACM MM": ["ACM International Conference on Multimedia (ACM MM)", "ACM International Conference on Multimedia", "ACM Multimedia"],
+    "CVPR": ["IEEE/CVF Conference on Computer Vision and Pattern Recognition", "IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)", "IEEE Conference on Computer Vision and Pattern Recognition"],
+    "ICML": ["International Conference on Machine Learning"],
+    "IJCAI": ["International Joint Conference on Artificial Intelligence"],
+    "ICCV": ["IEEE/CVF International Conference on Computer Vision", "IEEE/CVF International Conference on Computer Vision (ICCV)", "IEEE International Conference on Computer Vision"],
+    "NeurIPS": ["Advances in Neural Information Processing Systems", "Conference on Neural Information Processing Systems"],
+    "AAAI": ["AAAI Conference on Artificial Intelligence", "Proceedings of the AAAI Conference on Artificial Intelligence"],
+    "ACM CCS": ["ACM SIGSAC Conference on Computer and Communications Security"],
+    "USENIX Security": ["USENIX Security Symposium"],
+    "IEEE S&P": ["IEEE Symposium on Security and Privacy", "IEEE Symposium on Security and Privacy (SP)"],
+    "NDSS": ["Network and Distributed System Security Symposium"]
+  },
+  "institutions": [
+    "Peking University", "Tsinghua University", "Tsinghua Shenzhen International Graduate School",
+    "Fudan University", "Shanghai Jiao Tong University", "University of Science and Technology of China", "Nanjing University",
+    "Harbin Institute of Technology", "Zhejiang University", "Xi'an Jiaotong University", "Chinese Academy of Sciences",
+    "University of Chinese Academy of Sciences", "Beihang University", "Beijing Institute of Technology", "National University of Defense Technology",
+    "Huazhong University of Science and Technology", "Southeast University", "South China University of Technology", "Wuhan University", "Sun Yat-sen University",
+    "Beijing University of Posts and Telecommunications", "Xidian University", "University of Electronic Science and Technology of China", "Sichuan University",
+    "University of Hong Kong", "Chinese University of Hong Kong", "City University of Hong Kong", "Hong Kong University of Science and Technology",
+    "Hong Kong Polytechnic University", "National University of Singapore", "Nanyang Technological University",
+    "Stanford University", "Massachusetts Institute of Technology", "Carnegie Mellon University", "University of California, Berkeley",
+    "Princeton University", "Harvard University", "University of Cambridge", "University of Oxford", "University College London", "Imperial College London",
+    "ETH Zurich", "École Polytechnique Fédérale de Lausanne", "University of Toronto", "University of Tokyo", "Seoul National University", "Pohang University of Science and Technology",
+    "Google Research", "Google DeepMind", "Microsoft Research", "Microsoft Research Asia", "Meta AI", "OpenAI", "NVIDIA", "Huawei Technologies"
+  ],
+  "profiles": {
+    "A5054741725": ["Willy Susilo", "University of Wollongong", "IEEE Fellow", "https://documents.uow.edu.au/~wsusilo/"],
+    "A5100362745": ["Yao Zhao", "Beijing Jiaotong University", "IEEE Fellow", "https://faculty.bjtu.edu.cn/5900/"],
+    "A5067689180": ["Weiming Zhang", "University of Science and Technology of China", "中国科大教授，研究信息隐藏与人工智能安全", "https://faculty.ustc.edu.cn/zhangweiming/zh_CN/index.htm"],
+    "A5100666554": ["Yang Xiang", "Swinburne University of Technology", "2024 年科睿唯安高被引学者", "https://www.swinburne.edu.au/news/2024/11/swinburne-highly-cited-researchers-reach-the-top-in-11-fields/"]
+  }
+}

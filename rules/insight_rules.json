@@ -1,0 +1,25 @@
+{
+  "institutions":["Rice University","University of Siena","Michigan State University","Georgia Institute of Technology","University of Macau","Korea University","UNSW Sydney","Inria","IBM Research","CNRS","Adobe Research","Meta AI","Southern University of Science and Technology","Shandong University","Renmin University of China","Hong Kong Baptist University","University of Wollongong","Beijing Jiaotong University"],
+  "aliases":{"ETH Zürich":"ETH Zurich","Tsinghua Shenzhen International Graduate School":"Tsinghua University","Microsoft Research Asia (China)":"Microsoft Research Asia","Institute of Information Engineering, Chinese Academy of Sciences":"Chinese Academy of Sciences","Meta FAIR":"Meta AI"},
+  "profiles":{
+    "A5014662947":["Furu Wei","Microsoft Research Asia (China)","Microsoft Research 杰出科学家、副总裁","https://www.microsoft.com/en-us/research/people/fuwei/"],
+    "A5040639891":["Jiliang Tang","Michigan State University","University Foundation Professor","https://cse.msu.edu/~tangjili/"],
+    "A5108047839":["Ligang Wu","Harbin Institute of Technology","IEEE Fellow","https://www.hit.edu.cn/2026/0309/c12283a241380/page.htm"],
+    "A5087894632":["Keqin Li","State University of New York","IEEE Fellow、SUNY 杰出教授","https://cs.newpaltz.edu/~lik/publications/Enliang-Lv-KBS-2026.pdf#page=13"],
+    "A5064573190":["Nenghai Yu","University of Science and Technology of China","中国科学技术大学教授","https://faculty.ustc.edu.cn/yunenghai/zh_CN/zsxx/9013/content/1033.htm"],
+    "A5015574447":["Xinchao Wang","National University of Singapore","新加坡国立大学副教授","https://cde.nus.edu.sg/ece/staff/wang-xinchao/"],
+    "A5069901599":["Martin T. Vechev","ETH Zurich","ETH Zürich 计算机科学教授","https://www.sri.inf.ethz.ch/people/martin"],
+    "A5016415049":["Mohan S. Kankanhalli","National University of Singapore","ACM Fellow、新加坡国家科学院 Fellow","https://www.comp.nus.edu.sg/cs/people/mohan/"],
+    "A5070273088":["James Tin-Yau Kwok","Hong Kong University of Science and Technology","IEEE Fellow","https://cse.hkust.edu.hk/faculty/jamesk/index.html"],
+    "A5067689180":["Weiming Zhang","University of Science and Technology of China","中国科大教授，网络空间安全学院副院长","https://faculty.ustc.edu.cn/zhangweiming/zh_CN/index.htm"],
+    "A5091466289":["Huamin Qu","Hong Kong University of Science and Technology","香港科技大学跨学科学院院长","https://hkust.edu.hk/about/leadership/professor-huamin-qu-phd"],
+    "A5100634361":["Liehuang Zhu","Beijing Institute of Technology","北京理工大学特聘教授","https://cst.bit.edu.cn/szdw/jsml/bssds/2515180f56bf4a30b0bb672dfab8391d.htm"],
+    "A5073971393":["Ashok Veeraraghavan","Rice University","IEEE Fellow (2022)","https://profiles.rice.edu/faculty/ashok-veeraraghavan"],
+    "A5007836692":["Mauro Barni","University of Siena","IEEE Fellow","https://clem.dii.unisi.it/~vipp/mbarni.html"],
+    "A5071724015":["Xinpeng Zhang","Fudan University","复旦大学教授、国家杰青","https://cs.fudan.edu.cn/zxp_37538/"],
+    "A5085140523":["Yuan Yan Tang","University of Macau","IEEE Fellow、IAPR Fellow","https://www.fst.um.edu.mo/personal/wp-content/uploads/2026/04/supportVectorClassifiers.pdf#page=5"],
+    "A5101591101":["Tianwei Zhang","Nanyang Technological University","南洋理工大学副教授、Provost’s Chair","https://personal.ntu.edu.sg/tianwei.zhang/"],
+    "A5107808331":["Bowen Zhou","Tsinghua University","IEEE Fellow、CAAI Fellow","https://c3i.ee.tsinghua.edu.cn/people/bowen_zhou/"],
+    "A5105297718":["Kui Ren","Zhejiang University","IEEE Fellow、浙大教授","https://icsr.zju.edu.cn/icsren/Faculty/list.htm"]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-31T12:29:40+08:00",
+  "files": {
+    "computer-science": {
+      "rows": 5296,
+      "sha256": "5e5d44f906dcfa19a950c00b6888d4b909991d9fcf17b6a96a48affec8851830"
+    },
+    "global": {
+      "rows": 1579,
+      "sha256": "3dfd65964d6a53ef43ba280b44d2b2423521df1ae2b57d5479d135d291f6cb3b"
+    },
+    "optics": {
+      "rows": 4,
+      "sha256": "7ea9c9aaa5c1708019b5d242ddfcbb741ba5222e9704a965bb549e5f81f2e4dc"
+    }
+  }
+}
