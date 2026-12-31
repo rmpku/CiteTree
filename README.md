@@ -9,12 +9,12 @@
 <img src="docs/quick-title-zh.svg" width="132" alt="快速开始">
 </td>
 <td width="875" valign="middle">
-<img src="docs/step-1.svg" alt="1." width="24" height="24" align="absmiddle">&nbsp;&nbsp;<strong>在线体验</strong>　<a href="https://rmpku.github.io/CiteTree/demo/#report">打开示例报告</a>，用虚拟数据了解报告内容。<br>
+<img src="docs/step-0.svg" alt="0." width="18" height="18" align="absmiddle">&nbsp;&nbsp;<strong>功能示例</strong>　<a href="https://rmpku.github.io/CiteTree/demo/#report">打开示例报告</a>，用虚拟数据了解报告内容。<br>
 <img src="docs/quick-divider.svg" width="100%" height="18" alt=""><br>
-<img src="docs/step-2.svg" alt="2." width="24" height="24" align="absmiddle">&nbsp;&nbsp;<strong>桌面版</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip">Windows x64</a> · Mac (<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip">Apple 芯片</a> / <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip">Intel</a>) · <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz">Linux x64</a><br>
+<img src="docs/step-1.svg" alt="1." width="18" height="18" align="absmiddle">&nbsp;&nbsp;<strong>桌面版</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip">Windows x64</a> · Mac (<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip">Apple 芯片</a> / <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip">Intel</a>) · <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz">Linux x64</a><br>
 <a href="docs/guide.md#winmac-startup"><img src="docs/quick-launch-zh.svg" width="100%" alt="解压后，Windows 打开 CiteTree.exe，Mac 打开 CiteTree.app，Linux 运行 CiteTree。 Win/Mac 启动帮助"></a><br>
 <img src="docs/quick-divider.svg" width="100%" height="18" alt=""><br>
-<img src="docs/step-3.svg" alt="3." width="24" height="24" align="absmiddle">&nbsp;&nbsp;<strong>源码版</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip">下载 CiteTree.zip</a>（<a href="AGENT-START.md">让你的大模型解析并打开</a>）
+<img src="docs/step-2.svg" alt="2." width="18" height="18" align="absmiddle">&nbsp;&nbsp;<strong>源码版</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip">下载 CiteTree.zip</a>（<a href="AGENT-START.md">让你的大模型解析并打开</a>）
 </td>
 </tr>
 </table>
