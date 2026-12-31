@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="184" viewBox="0 0 1040 184" role="img">
-  <title>谁引用了你的论文？ 他们如何评价你的工作？ 论文被引 100 次，哪些研究沿用了你的方法，又有哪些指出了它的局限？ CiteTree 检索 OpenAlex，区分自引与他引，按学者、机构和企业梳理引用。 借助大模型分析引用语境，从本地报告回查 PDF 中的高亮原句与页码。</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="160" viewBox="0 0 1040 160" role="img">
+  <title>谁引用了你的论文？他们怎么评价你的工作？ CiteTree 是一款在本机运行的论文引用分析工具。它自动分析论文引用，帮你为基金申请书整理同行评价和引用证据。</title>
   <defs>
     <linearGradient id="bg" x2="1" y2=".35">
       <stop stop-color="#103932"/><stop offset="1" stop-color="#145545"/>
@@ -13,9 +13,9 @@
       <path d="M-6 0H6" stroke="#e59e40" stroke-width="4"/>
     </g>
   </defs>
-  <rect width="1040" height="184" rx="16" fill="url(#bg)"/>
-  <rect x="784" width="250" height="184" fill="url(#dots)"/>
-  <g transform="translate(902 0)">
+  <rect width="1040" height="160" rx="16" fill="url(#bg)"/>
+  <rect x="784" width="250" height="160" fill="url(#dots)"/>
+  <g transform="translate(902 0) scale(.87)">
     <circle cy="94" r="77" fill="#7ae9bf" opacity=".09"/>
     <circle cy="94" r="68" stroke="#86dbbd" stroke-opacity=".48" fill="none" stroke-dasharray="3 6"/>
     <g stroke="#8ce3bb" fill="none" stroke-width="2">
@@ -31,9 +31,8 @@
     <path fill="#e1f8e6" d="M-50 127Q-17 125 0 145Q17 125 50 127L58 144Q23 139 0 155Q-23 139 -58 144Z"/>
   </g>
   <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif">
-    <text x="33" y="50" font-size="31" font-weight="700" fill="#f2fff7">谁引用了你的论文？ <tspan fill="#9af2c6">他们如何评价你的工作？</tspan></text>
-    <text x="34" y="88" fill="#ffdc95" font-size="21" font-weight="600">论文被引 100 次，哪些研究沿用了你的方法，又有哪些指出了它的局限？</text>
-    <text x="34" y="125" fill="#e1f5ef" font-size="19">CiteTree 检索 OpenAlex，区分自引与他引，按学者、机构和企业梳理引用。</text>
-    <text x="34" y="154" fill="#e1f5ef" font-size="19">借助大模型分析引用语境，从本地报告回查 PDF 中的高亮原句与页码。</text>
+    <text x="33" y="48" font-size="31" font-weight="700" fill="#f2fff7">谁引用了你的论文？ <tspan fill="#9af2c6">他们怎么评价你的工作？</tspan></text>
+    <text x="34" y="91" fill="#e1f5ef" font-size="22">CiteTree 是一款在本机运行的论文引用分析工具。</text>
+    <text x="34" y="128" fill="#ffdc95" font-size="22" font-weight="600">它自动分析论文引用，帮你为基金申请书整理同行评价和引用证据。</text>
   </g>
 </svg>

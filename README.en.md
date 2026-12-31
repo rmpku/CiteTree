@@ -1,6 +1,6 @@
 # 🌳 CiteTree · Paper Citation Analysis　<sub><sup>[简体中文](README.md) · English</sup></sub>
 
-![Who cites your paper? What do they say about it? Of 100 citations, which papers used your method? Which found its limits? CiteTree separates self-citations from independent citations using OpenAlex. Use AI to analyze citation context and check the highlighted passages in the PDF.](docs/intro-en.svg)
+![Who cites your paper? How do they assess your work? CiteTree runs on your computer and automates citation analysis. It helps you gather evidence and peer assessments for grant proposals.](docs/intro-en.svg)
 
 <table>
 <tr>
@@ -26,12 +26,9 @@ Extract the archive. Open <code>CiteTree.exe</code> on Windows or <code>CiteTree
 
 ## 🔎 From citation to evidence
 
-The report pairs the **highlighted passage** with the **original PDF page**, so you can check the wording and see which references the authors cite together.
+[How CiteTree retrieves citations and verifies passages](docs/guide.md#analyze-citations)
 
 ![ImageSentinel report showing the highlighted citation alongside the original passage on page 3](docs/citation-evidence.png)
-
-> [!TIP]
-> **Writing a grant proposal?** Use a verified excerpt and its page number to illustrate how other researchers discuss your work.
 
 ## How to analyze your papers
 

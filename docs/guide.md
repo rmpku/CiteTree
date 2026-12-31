@@ -117,6 +117,10 @@ Review uncertain author matches and false positives before relying on the totals
 
 ## Analyze citations
 
+CiteTree 通过 OpenAlex 检索施引论文，核对作者署名以区分自引和他引，并按学者、机构和企业整理结果。启用正文分析后，模型会结合上下文判断引用方式。取得可核验的 PDF 时，报告会标出引用原句和页码，方便你回到原文核对。
+
+CiteTree retrieves citing papers from OpenAlex, compares bylines to identify self-citations, and groups results by researcher, institution, and company. Full-text analysis uses the surrounding passage to interpret each citation. When CiteTree can verify the passage in a PDF, the report highlights it and gives its page number.
+
 Check the discipline and research fields on the confirmation page. Select **Start citation analysis**, then follow progress in **Tasks & reports**. Each readable source can trigger a separate model request. Time and cost depend on the number and length of papers. Stopping prevents further work after an active request finishes.
 
 CiteTree checks this project, other projects, and archived projects for reusable PDFs before downloading. It compares work IDs, DOIs, or source URLs and checks file integrity. Conflicting DOIs prevent reuse. A title alone cannot identify a cached copy.
