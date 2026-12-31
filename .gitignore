@@ -45,6 +45,7 @@ reports/
 !/citetree/server.py
 !/citetree/visuals.py
 !/citetree/workspace.py
+!/docs/citation-evidence.png
 !/docs/guide.md
 !/docs/report-preview.png
 !/docs/overview.png
