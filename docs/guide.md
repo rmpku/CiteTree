@@ -63,6 +63,12 @@ This option appears for about an hour after a blocked attempt. If it disappears,
 
 ## Choose a model
 
+The local homepage shows a setup check once per browser profile. **Set up later** skips it. Reopen **Models** and select **Check again** after installing or signing in to [Codex CLI](https://developers.openai.com/codex/cli/). If a new installation changes the search path, quit and reopen CiteTree. The local checks inspect CLI availability, version, required options and sign-in status without running an inference.
+
+**Test connection** sends a fixed JSON request through the selected model. It sends no papers and may use credits. Signing in alone does not guarantee model access. Changing any selection resets the test status.
+
+To use an API without environment variables, select **Compatible API** and enter the full Chat Completions endpoint, model ID and API key. Use HTTPS or a loopback address for a local service. **Test connection** verifies the configuration and enables it for the running server, including its other browser tabs. The form never stores the key in project files or browser storage. Quit the local service to clear the session or change providers. Existing environment settings take precedence.
+
 Open **Models** to set the default for new projects. You can change the model and reasoning effort for a single submission or when resuming an analysis. Existing results keep their original settings.
 
 - **Codex CLI** uses the account signed in on this computer. If it appears unavailable, check that the CLI is installed, signed in, and accessible to the launcher, then restart CiteTree. The CLI must support ephemeral sessions, a read-only sandbox, and ignoring user configuration.

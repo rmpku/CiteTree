@@ -41,7 +41,7 @@ Desktop builds are not notarized by Apple or publisher-signed on Windows. Select
 
 1. **🌐 Choose a language.** CiteTree opens in Chinese. Select **English** at the top right to switch.
 2. **🔍 Find your papers.** Select **Start analysis** and enter a title, DOI, or Google Scholar profile.
-3. **⚙️ Choose a model.** Use your signed-in **Codex CLI** or a **compatible API**. For a citation list only, clear **External citation analysis**.
+3. **⚙️ Choose a model.** CiteTree checks **Codex CLI** and sign-in on first use. You can also configure a **compatible API** for this session. **Test connection** sends a request and may use credits. For a citation list only, skip setup and clear **External citation analysis**.
 4. **📊 Review the results.** Open **Tasks & reports** to check quotations and export your report.
 
 **Privacy** · Citation analysis sends relevant paper text to the selected model. A citation list requires no model.

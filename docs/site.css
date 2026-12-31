@@ -61,3 +61,6 @@ nav{min-height:65px}.actions{gap:15px;font-size:14px}.download{padding:11px 16px
 .platforms a{background:white;border:1px solid #b7cec1;padding:8px 14px;border-radius:8px;font-size:14px}
 .platforms a:hover{border-color:var(--green)}
 .signing{color:var(--muted);font-size:14px}
+.startup{background:#ffffffb3;border:1px solid var(--rule);padding:12px 16px;border-radius:10px;margin:14px 0}
+.startup summary{font-size:15px;color:var(--green)}
+.startup p{font-size:15px}
