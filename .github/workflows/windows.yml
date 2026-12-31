@@ -12,15 +12,15 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
-          path: "CiteTree 论文引用分析"
+          path: "CiteTree Citation Analysis"
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Start the app from outside its directory and verify the homepage
         shell: pwsh
         run: |
-          $env:CITETREE_DATA = Join-Path $env:RUNNER_TEMP '测试数据'
-          $proc = Start-Process cmd.exe -ArgumentList '/d /c call "CiteTree 论文引用分析\启动.bat"' -PassThru -NoNewWindow
+          $env:CITETREE_DATA = Join-Path $env:RUNNER_TEMP 'Test Data'
+          $proc = Start-Process cmd.exe -ArgumentList '/d /c call "CiteTree Citation Analysis\start.bat"' -PassThru -NoNewWindow
           try {
             for ($i = 0; $i -lt 120; $i++) {
               if ($proc.HasExited) { throw "Launcher exited early ($($proc.ExitCode))" }
@@ -36,7 +36,7 @@ jobs:
             if (!$proc.HasExited) { taskkill /F /T /PID $proc.Id }
           }
       - name: Verify knowledge packs and run offline tests
-        working-directory: "CiteTree 论文引用分析"
+        working-directory: "CiteTree Citation Analysis"
         shell: pwsh
         run: |
           .\.venv\Scripts\python.exe -m citetree.knowledge

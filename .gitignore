@@ -18,7 +18,7 @@ reports/
 !/.github/
 !/.github/workflows/
 !/.github/workflows/windows.yml
-!/启动.bat
+!/start.bat
 !/citetree/
 !/docs/
 !/knowledge/
@@ -46,6 +46,7 @@ reports/
 !/citetree/visuals.py
 !/citetree/workspace.py
 !/docs/guide.md
+!/docs/report-preview.png
 !/docs/overview.png
 !/docs/scholars.png
 !/knowledge/README.md
@@ -89,4 +90,4 @@ reports/
 !/web/tree.svg
 !/web/workspace.css
 !/web/workspace.js
-!/启动.command
+!/start.command

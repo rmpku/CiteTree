@@ -6,5 +6,5 @@ for py in .venv/bin/python python3; do
     exec "$py" server.py --open
   fi
 done
-echo '请按 README.md 安装依赖 / Follow README.md to install dependencies.'
+echo 'Please follow the setup instructions in docs/guide.md.'
 exit 1
