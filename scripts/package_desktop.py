@@ -22,8 +22,15 @@ def main():
             sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir",
             "--windowed", "--name", "CiteTree", "--distpath", str(dist),
             "--specpath", tmp, "--workpath", str(temp / "build"),
-            "--collect-all", "pypdfium2_raw", "--collect-data", "docx",
+            "--collect-all", "pypdfium2_raw",
+            # python-docx resolves parts/../templates, so parts must exist on disk.
+            "--collect-all", "docx",
         ]
+        for dependency in ("pypdfium2", "python-docx", "pillow", "lxml", "typing-extensions", "certifi"):
+            cmd.extend(["--copy-metadata", dependency])
+        license_file = Path(os.__file__).parent / "LICENSE.txt"
+        if license_file.exists():
+            cmd.extend(["--add-data", f"{license_file}{os.pathsep}python-license"])
         # Use tracked files only. Never package caches or a user's local documents.
         paths = subprocess.check_output(
             ["git", "ls-files", "-z", "web", "rules", "templates", "knowledge"], cwd=ROOT
