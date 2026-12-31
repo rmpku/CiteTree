@@ -21,7 +21,7 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 
 ## Quick start
 
-**[Try it online](https://rmpku.github.io/CiteTree/demo/?lang=en#report)** · Explore a sample report and filter citations without installing anything.
+**[Try it online](https://rmpku.github.io/CiteTree/demo/?lang=en#report)** · Sample report only.
 
 **Analyze your own papers** · Download the app for your system, extract it and open CiteTree.
 

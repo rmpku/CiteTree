@@ -21,7 +21,7 @@
 
 ## 快速开始
 
-**[在线体验](https://rmpku.github.io/CiteTree/demo/#report)**　无需安装，即可查看示例报告、筛选引文。
+**[在线体验](https://rmpku.github.io/CiteTree/demo/#report)**　仅供报告演示。
 
 **分析自己的论文**　下载适合你系统的本地版，解压后打开 CiteTree。
 
