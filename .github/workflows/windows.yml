@@ -1,0 +1,45 @@
+name: Windows launcher
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  startup:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: "CiteTree 论文引用分析"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Start the app from outside its directory and verify the homepage
+        shell: pwsh
+        run: |
+          $root = Join-Path $PWD 'CiteTree 论文引用分析'
+          $env:CITETREE_DATA = Join-Path $env:RUNNER_TEMP '测试数据'
+          $proc = Start-Process cmd.exe -ArgumentList '/d /c call "CiteTree 论文引用分析\启动.bat"' -PassThru -NoNewWindow
+          try {
+            for ($i = 0; $i -lt 120; $i++) {
+              if ($proc.HasExited) { throw "Launcher exited early ($($proc.ExitCode))" }
+              try {
+                $page = Invoke-WebRequest http://127.0.0.1:18763/ -TimeoutSec 3
+                if ($page.Content -match 'CiteTree') { break }
+              } catch { }
+              Start-Sleep 1
+            }
+            if ($page.Content -notmatch 'CiteTree') { throw 'Homepage unavailable' }
+            Invoke-RestMethod http://127.0.0.1:18763/models
+          } finally {
+            if (!$proc.HasExited) { taskkill /F /T /PID $proc.Id }
+          }
+      - name: Verify knowledge packs and run offline tests
+        working-directory: "CiteTree 论文引用分析"
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe -m citetree.knowledge
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          .\.venv\Scripts\python.exe -m unittest discover

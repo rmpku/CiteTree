@@ -69,7 +69,7 @@ def infer(prompt, model, model_id="", effort=""):
             out = Path(d) / "answer.txt"
             proc = subprocess.run(
                 [
-                    "codex",
+                    shutil.which("codex") or "codex",
                     "exec",
                     "--skip-git-repo-check",
                     "--ephemeral",
@@ -82,14 +82,14 @@ def infer(prompt, model, model_id="", effort=""):
                     "-",
                 ],
                 input=prompt,
-                text=True,
+                encoding="utf-8",
                 cwd=d,
                 capture_output=True,
                 timeout=240,
             )
             if proc.returncode or not out.exists():
                 raise ValueError("Codex 调用失败，请检查登录及网络 / Check Codex login and network")
-            raw = out.read_text()
+            raw = out.read_text(encoding="utf-8")
             header = proc.stderr.partition("\nuser\n")[0]
             fields = dict(re.findall(r"^(model|reasoning effort): ([\w./-]+)\s*$", header, re.M))
             runtime = dict(modelId=fields.get("model"), effort=fields.get("reasoning effort"))

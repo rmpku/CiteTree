@@ -4,11 +4,16 @@
 
 ## 安装与启动
 
-[下载项目](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)并解压。用 Codex 打开包含 `server.py` 的文件夹，发送以下请求。
+[下载项目](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)并完整解压，打开包含 `server.py` 的文件夹。
+
+- **Windows**　双击 `启动.bat`。首次运行需要联网，启动器会在项目内创建独立环境并安装依赖。如果提示缺少运行环境，请先安装 [Python 3.12](https://www.python.org/downloads/windows/)，再双击启动。请保留启动窗口，关闭窗口会停止服务。
+- **macOS**　配好环境后双击 `启动.command`。
+
+也可以用 Codex 打开项目文件夹，发送以下请求。
 
 > 请在当前项目中创建独立环境，按 requirements.txt 安装依赖，启动 CiteTree 并打开首页。不要提交论文或调用模型进行分析。
 
-看到首页后，可先打开「示例报告」体验筛选和原文核验。macOS 用户以后可以双击「启动.command」。如果启动窗口提示缺少依赖，请让 Codex 在项目的 `.venv` 环境中重新安装依赖。
+看到首页后，可先打开「示例报告」体验筛选和原文核验。如果启动窗口提示缺少依赖，请让 Codex 在项目的 `.venv` 环境中重新安装依赖。
 
 在「模型设置」选择「Codex CLI」时，应用使用本机的 Codex 登录状态。若显示「未检测」，请确认本机已安装并登录 Codex CLI，再重启 CiteTree。其他模型可通过「兼容 API」接入，配置方法见[模型](#模型)。
 

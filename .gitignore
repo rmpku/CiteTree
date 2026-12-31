@@ -14,6 +14,11 @@ reports/
 
 # Allow only reviewed files. Add new source paths explicitly after review.
 *
+!/.gitattributes
+!/.github/
+!/.github/workflows/
+!/.github/workflows/windows.yml
+!/启动.bat
 !/citetree/
 !/docs/
 !/knowledge/

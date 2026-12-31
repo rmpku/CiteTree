@@ -528,7 +528,7 @@ def build(queue, job, records, en=False, *, preview=False):
     candidates = [a for a in people_info if a not in known_ids]
     org_order = sorted(orgs, key=lambda o: (o not in featured_orgs, -len(orgs[o]), o.casefold()))
     featured_count = len({s for o in featured_orgs for s in orgs[o]})
-    parts = ["<style>" + (ROOT / "insights.css").read_text() + '</style><div class="ct-review">']
+    parts = ["<style>" + (ROOT / "insights.css").read_text(encoding="utf-8") + '</style><div class="ct-review">']
     word = []
 
     def block(title, body="", anchor=""):

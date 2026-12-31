@@ -8,7 +8,7 @@
 
 ## 怎么用
 
-1. **启动**　[下载项目](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)并解压，用 Codex 打开文件夹，告诉它「帮我安装依赖、启动 CiteTree 并打开首页」。macOS 配好环境后可直接双击「启动.command」。
+1. **启动**　[下载项目](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)并解压，Windows 双击「启动.bat」，macOS 双击「启动.command」。首次使用请看[启动说明](docs/guide.md#安装与启动)。
 2. **选模型**　在「模型设置」中选择本机已登录的 Codex CLI，或选择已配置的「兼容 API」。
 3. **查论文**　点击「开始引用分析」，输入论文题名、DOI 或 Google 学术主页，选中论文后点击「启动他引分析」。
 4. **看报告**　在「任务与报告」中点击「查看完整报告」，按学者或主题核对引文。
