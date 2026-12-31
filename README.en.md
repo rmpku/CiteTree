@@ -1,6 +1,6 @@
 # 🌳 CiteTree · Paper Citation Analysis　<sub><sup>[简体中文](README.md) · English</sup></sub>
 
-![Who cites your paper? How do they assess your work? CiteTree runs on your computer and automates citation analysis. It helps you gather evidence and peer assessments for grant proposals.](docs/intro-en.svg)
+![See your impact. Who cites your paper? What do they say? Which studies used your method, and which identified its limits? Which leading scholars cited your paper? Which teams at major companies or top universities cited it?](docs/intro-en.svg)
 
 <table>
 <tr>

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="160" viewBox="0 0 1040 160" role="img">
-  <title>Who cites your paper? How do they assess your work? CiteTree runs on your computer and automates citation analysis. It helps you gather evidence and peer assessments for grant proposals.</title>
+  <title>See your impact. Who cites your paper? What do they say? Which studies used your method, and which identified its limits? Which leading scholars cited your paper? Which teams at major companies or top universities cited it?</title>
   <defs>
     <linearGradient id="bg" x2="1" y2=".35">
       <stop stop-color="#103932"/><stop offset="1" stop-color="#145545"/>
@@ -12,10 +12,11 @@
       <path d="M-6 -7H6 M-6 0H6 M-6 7H1" stroke="#37886e" stroke-width="2.5"/>
       <path d="M-6 0H6" stroke="#e59e40" stroke-width="4"/>
     </g>
+    <linearGradient id="mint" x2="1" y2="1"><stop stop-color="#ebffdc"/><stop offset="1" stop-color="#8fe2bd"/></linearGradient>
   </defs>
   <rect width="1040" height="160" rx="16" fill="url(#bg)"/>
   <rect x="784" width="250" height="160" fill="url(#dots)"/>
-  <g transform="translate(902 0) scale(.87)">
+  <g transform="translate(921 0) scale(.87)">
     <circle cy="94" r="77" fill="#7ae9bf" opacity=".09"/>
     <circle cy="94" r="68" stroke="#86dbbd" stroke-opacity=".48" fill="none" stroke-dasharray="3 6"/>
     <g stroke="#8ce3bb" fill="none" stroke-width="2">
@@ -30,9 +31,21 @@
     <path fill="#72dab0" d="M-59 136Q-21 130 0 149Q21 130 59 136L64 151Q22 147 0 162Q-22 147 -64 151Z"/>
     <path fill="#e1f8e6" d="M-50 127Q-17 125 0 145Q17 125 50 127L58 144Q23 139 0 155Q-23 139 -58 144Z"/>
   </g>
+  <rect x="10" y="10" width="194" height="140" rx="11" fill="url(#mint)"/>
+  <path d="M28 38l2 -9 6 6M182 119l-2 9 -6 -6" fill="none" stroke="#238262" stroke-width="2" opacity=".47"/>
+  <path d="M166 23q1 9 10 10 -9 1 -10 10 -1 -9 -10 -10 9 -1 10 -10M45 62q1 6 7 7 -6 1 -7 7 -1 -6 -7 -7 6 -1 7 -7" fill="#29966b"/>
+  <path d="M47 135Q105 117 176 125Q112 126 62 139Z" fill="#f4b749"/>
+  <g transform="rotate(-5 107 80)" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-weight="bold">
+    <text x="107" y="65" font-size="27" fill="#287e62">See your</text>
+    <text x="107" y="109" font-size="46" fill="#104937">impact</text>
+  </g>
   <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif">
-    <text x="33" y="48" font-size="27" font-weight="700" fill="#f2fff7">Who cites your paper? <tspan fill="#9af2c6">How do they assess your work?</tspan></text>
-    <text x="34" y="91" fill="#e1f5ef" font-size="22">CiteTree runs on your computer and automates citation analysis.</text>
-    <text x="34" y="128" fill="#ffdc95" font-size="20" font-weight="600">It helps you gather evidence and peer assessments for grant proposals.</text>
+    <text x="231" y="39" font-size="25" font-weight="700" fill="#f2fff7">Who cites your paper? <tspan fill="#9af2c6">What do they say?</tspan></text>
+    <path d="M232 70l5 -5 5 5 -5 5Z" fill="#ffda8c"/>
+    <text x="253" y="76" font-size="18" fill="#e4f8f0">Which studies used your method, and which identified its limits?</text>
+    <path d="M232 101l5 -5 5 5 -5 5Z" fill="#ffda8c"/>
+    <text x="253" y="107" font-size="18" fill="#e4f8f0">Which leading scholars cited your paper?</text>
+    <path d="M232 132l5 -5 5 5 -5 5Z" fill="#ffda8c"/>
+    <text x="253" y="138" font-size="18" fill="#e4f8f0">Which teams at major companies or top universities cited it?</text>
   </g>
 </svg>

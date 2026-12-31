@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="160" viewBox="0 0 1040 160" role="img">
-  <title>谁引用了你的论文？他们怎么评价你的工作？ CiteTree 是一款在本机运行的论文引用分析工具。它自动分析论文引用，帮你为基金申请书整理同行评价和引用证据。</title>
+  <title>告诉你，你有多牛！谁引用了你的论文？他们怎么评价你的工作？ 哪些研究沿用了你的方法，又有哪些指出了它的局限性？ 哪些学术大佬引用了你的论文？ 哪些大厂或知名高校的研究团队引用了你的论文？</title>
   <defs>
     <linearGradient id="bg" x2="1" y2=".35">
       <stop stop-color="#103932"/><stop offset="1" stop-color="#145545"/>
@@ -12,10 +12,11 @@
       <path d="M-6 -7H6 M-6 0H6 M-6 7H1" stroke="#37886e" stroke-width="2.5"/>
       <path d="M-6 0H6" stroke="#e59e40" stroke-width="4"/>
     </g>
+    <linearGradient id="mint" x2="1" y2="1"><stop stop-color="#ebffdc"/><stop offset="1" stop-color="#8fe2bd"/></linearGradient>
   </defs>
   <rect width="1040" height="160" rx="16" fill="url(#bg)"/>
   <rect x="784" width="250" height="160" fill="url(#dots)"/>
-  <g transform="translate(902 0) scale(.87)">
+  <g transform="translate(921 0) scale(.87)">
     <circle cy="94" r="77" fill="#7ae9bf" opacity=".09"/>
     <circle cy="94" r="68" stroke="#86dbbd" stroke-opacity=".48" fill="none" stroke-dasharray="3 6"/>
     <g stroke="#8ce3bb" fill="none" stroke-width="2">
@@ -30,9 +31,34 @@
     <path fill="#72dab0" d="M-59 136Q-21 130 0 149Q21 130 59 136L64 151Q22 147 0 162Q-22 147 -64 151Z"/>
     <path fill="#e1f8e6" d="M-50 127Q-17 125 0 145Q17 125 50 127L58 144Q23 139 0 155Q-23 139 -58 144Z"/>
   </g>
+  <rect x="10" y="10" width="194" height="140" rx="11" fill="url(#mint)"/>
+  <path d="M28 38l2 -9 6 6M182 119l-2 9 -6 -6" fill="none" stroke="#238262" stroke-width="2" opacity=".47"/>
+  <path d="M166 23q1 9 10 10 -9 1 -10 10 -1 -9 -10 -10 9 -1 10 -10M45 62q1 6 7 7 -6 1 -7 7 -1 -6 -7 -7 6 -1 7 -7" fill="#29966b"/>
+  <path d="M47 135Q105 117 176 125Q112 126 62 139Z" fill="#f4b749"/>
+  <!-- Hand-lettered 告 诉 你 / 你 有 多 牛 -->
+  <g fill="none" stroke="#104937" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round" transform="translate(108 77) rotate(-5) skewX(-9) translate(-108 -77)">
+    <defs><g id="ni">
+      <path d="M11 3Q9 10 1 18M6 14L6 35M22 2Q20 9 15 15M20 10L36 8 32 15M25 14L25 32Q25 37 19 32M17 20L12 28M32 19L38 26"/>
+    </g></defs>
+    <g transform="translate(56 26) scale(.78)" stroke="#287e62" stroke-width="3.8">
+      <path d="M11 4Q10 8 5 14M10 10L31 8M20 1L19 17M2 19L37 16M8 24L10 36M9 25L30 23 28 34M10 35L29 33"/>
+      <path transform="translate(46 0)" d="M5 3L10 7M1 15L8 13 8 31 14 25M32 2L19 7Q20 27 13 36M20 16L37 14M29 16L29 37M23 21L38 28"/>
+      <use href="#ni" transform="translate(92 0)"/>
+    </g>
+    <use href="#ni" transform="translate(27 76) scale(.96 1.14)"/>
+    <path transform="translate(68 75) scale(.95 1.16)" d="M1 10L38 7M19 0Q14 14 0 25M12 18L11 36M13 16L31 14 31 33Q31 40 25 35M13 23L28 21M13 30L28 28"/>
+    <path transform="translate(109 73) scale(.95 1.19)" d="M17 0Q13 6 5 9M14 5L30 3Q21 15 1 19M12 10L16 13M25 14Q18 22 6 26M21 20L36 18Q26 34 3 38M14 26L19 29"/>
+    <g transform="translate(149 67) scale(1.06 1.43)" stroke="#087754">
+      <path d="M10 4Q9 10 4 14M9 10L33 8M1 21L39 18M21 0L21 37"/>
+    </g>
+  </g>
   <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif">
-    <text x="33" y="48" font-size="31" font-weight="700" fill="#f2fff7">谁引用了你的论文？ <tspan fill="#9af2c6">他们怎么评价你的工作？</tspan></text>
-    <text x="34" y="91" fill="#e1f5ef" font-size="22">CiteTree 是一款在本机运行的论文引用分析工具。</text>
-    <text x="34" y="128" fill="#ffdc95" font-size="22" font-weight="600">它自动分析论文引用，帮你为基金申请书整理同行评价和引用证据。</text>
+    <text x="231" y="39" font-size="26" font-weight="700" fill="#f2fff7">谁引用了你的论文？<tspan fill="#9af2c6">他们怎么评价你的工作？</tspan></text>
+    <path d="M232 70l5 -5 5 5 -5 5Z" fill="#ffda8c"/>
+    <text x="253" y="76" font-size="20" fill="#e4f8f0">哪些研究沿用了你的方法，又有哪些指出了它的局限性？</text>
+    <path d="M232 101l5 -5 5 5 -5 5Z" fill="#ffda8c"/>
+    <text x="253" y="107" font-size="20" fill="#e4f8f0">哪些学术大佬引用了你的论文？</text>
+    <path d="M232 132l5 -5 5 5 -5 5Z" fill="#ffda8c"/>
+    <text x="253" y="138" font-size="20" fill="#e4f8f0">哪些大厂或知名高校的研究团队引用了你的论文？</text>
   </g>
 </svg>
