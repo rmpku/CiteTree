@@ -42,7 +42,7 @@ popd
 exit /b 0
 
 :missing
-echo Install Python 3.10 or later, preferably 3.12, then double-click start.bat again.
+echo Install Python 3.10 or later, preferably 3.12, then double-click start_windows.bat again.
 echo https://www.python.org/downloads/windows/
 goto failed
 

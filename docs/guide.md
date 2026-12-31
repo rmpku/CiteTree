@@ -6,8 +6,8 @@
 
 [Download the project](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip), extract the entire archive, and open the folder containing `server.py`.
 
-- **Windows** — Double-click **start.bat**. The first launch creates a private environment in the project folder and downloads the required packages. If the launcher cannot find a runtime, install [Python for Windows](https://www.python.org/downloads/windows/) (3.12 recommended) and reopen **start.bat**.
-- **macOS** — For first-time setup, open the project folder in Codex and use the request below. On subsequent visits, double-click **start.command**. If a ZIP extraction tool removed its executable permission, ask Codex to restore it.
+- **Windows** — Double-click **start_windows.bat**. The first launch creates a private environment in the project folder and downloads the required packages. If the launcher cannot find a runtime, install [Python for Windows](https://www.python.org/downloads/windows/) (3.12 recommended) and reopen **start_windows.bat**.
+- **macOS** — For first-time setup, open the project folder in Codex and use the request below. On subsequent visits, double-click **start_mac.command**. If a ZIP extraction tool removed its executable permission, ask Codex to restore it.
 
 > Create a local .venv in this project, install the dependencies from requirements.txt, start CiteTree, and open its homepage. Do not submit any papers or make model requests.
 

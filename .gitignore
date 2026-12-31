@@ -18,7 +18,7 @@ reports/
 !/.github/
 !/.github/workflows/
 !/.github/workflows/windows.yml
-!/start.bat
+!/start_windows.bat
 !/citetree/
 !/docs/
 !/knowledge/
@@ -90,4 +90,4 @@ reports/
 !/web/tree.svg
 !/web/workspace.css
 !/web/workspace.js
-!/start.command
+!/start_mac.command

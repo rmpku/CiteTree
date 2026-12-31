@@ -101,7 +101,7 @@ function modal(title, html, wide = false) {
   dlg.showModal();
   dlg.scrollTop = 0
 }
-const localHint = () => t('请双击 Windows 版 start.bat 或 macOS 版 start.command 启动本地服务。', 'Double-click start.bat on Windows or start.command on macOS to start the local server.')
+const localHint = () => t('请双击 Windows 版 start_windows.bat 或 macOS 版 start_mac.command 启动本地服务。', 'Double-click start_windows.bat on Windows or start_mac.command on macOS to start the local server.')
 const builtInModel = {model:'Codex',modelId:'gpt-6.3-astra',effort:'medium'}
 let catalog = {Codex:[{id:builtInModel.modelId,efforts:[builtInModel.effort]}],API:[]}, providers = null
 function defaultModel() {
