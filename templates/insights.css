@@ -1,4 +1,4 @@
-.ct-review,.ct-meta{font:14px/1.7 system-ui;color:#25473c;overflow-wrap:anywhere;text-align:left}
+.ct-review,.ct-meta{font:14px/1.7 CiteTreeHan, system-ui;color:#25473c;overflow-wrap:anywhere;text-align:left}
 .ct-review section{display:block;border:1px solid #d9e6df;background:white;border-radius:14px;margin:14px 0;padding:20px 24px;scroll-margin:18px}
 .ct-review section h3{font-size:18px;margin:0 0 8px;color:#193d31}
 .ct-review h4{font-size:15px;margin:18px 0 5px}

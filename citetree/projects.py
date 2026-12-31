@@ -194,7 +194,7 @@ class Project:
                 f'<li><a href="{dest.name}">{html.escape(caption)}</a> · 他引关系 {result["external"]}</li>'
             )
         if len(job.get("targets", [])) > 1:
-            index = '<!doctype html><meta charset="utf-8"><title>报告目录</title><style>body{margin:5% auto;max-width:880px;font:17px/2 system-ui}a{color:#06795d}li{margin:16px 0}</style><h1>报告目录</h1><ol>'
+            index = '<!doctype html><meta charset="utf-8"><title>报告目录</title><style>@font-face{font-family:CiteTreeHan;src:local("FangSong"),local("仿宋"),local("STFangsong"),local("华文仿宋"),local("FangSong_GB2312"),local("仿宋_GB2312");unicode-range:U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF01-FF60,U+20000-2FA1F}body{margin:5% auto;max-width:880px;font:17px/2 CiteTreeHan, system-ui}a{color:#06795d}li{margin:16px 0}</style><h1>报告目录</h1><ol>'
             write_file(
                 self.folder / "分析报告" / "他引分析报告.html",
                 index + "".join(links) + "</ol>" + self.review_link(job),
@@ -208,7 +208,7 @@ class Project:
                 """<!doctype html><html lang="zh-CN"><meta charset="utf-8">
             <meta name="viewport" content="width=device-width,initial-scale=1">
             <title>CiteTree · 他引分析报告</title>
-            <style>body{max-width:900px;margin:48px auto;padding:0 24px;color:#163c32;font:16px/1.75 system-ui;overflow-wrap:anywhere}
+            <style>@font-face{font-family:CiteTreeHan;src:local("FangSong"),local("仿宋"),local("STFangsong"),local("华文仿宋"),local("FangSong_GB2312"),local("仿宋_GB2312");unicode-range:U+3000-303F,U+3400-4DBF,U+4E00-9FFF,U+F900-FAFF,U+FF01-FF60,U+20000-2FA1F}body{max-width:900px;margin:48px auto;padding:0 24px;color:#163c32;font:16px/1.75 CiteTreeHan, system-ui;overflow-wrap:anywhere}
             h1,h2,a{color:#06795d}article{padding:20px 0;border-top:1px solid #d7e8de;break-inside:avoid}
             blockquote{background:#eff8f3;border-left:4px solid #08795f;margin:12px 0;padding:15px}
             img{max-width:100%}small{color:#607970}</style><body><small>CiteTree　/　他引分析报告</small>"""

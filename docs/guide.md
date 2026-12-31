@@ -41,6 +41,8 @@ Chinese is the default. Select **English** in the top right. The browser remembe
 
 ### Windows startup
 
+**Windows 首次打开被拦截？** 请先完整解压 ZIP。若 SmartScreen 提示「Windows 已保护你的电脑」，点击 **更多信息**，核对文件名和来源。仅在确认可信且系统提供选项时，点击 **仍要运行**。若提示恶意软件或被组织策略阻止，请停止操作。
+
 1. Choose **Extract All** in File Explorer. Open **CiteTree.exe** for the desktop bundle or **start_windows.bat** for the source bundle. Keep the window open during setup.
 2. If Microsoft Defender SmartScreen says **Windows protected your PC**, choose **More info**. Check that the file is `CiteTree.exe` or `start_windows.bat` from the [CiteTree repository](https://github.com/rmpku/CiteTree). Select **Run anyway** only if that option is available and you trust the download.
 3. If Windows reports malware, Smart App Control blocks execution, or an administrator restricts the file, stop. Do not disable security protections. For a managed device, contact your administrator. See [Microsoft's SmartScreen guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/publish-first-app) and [Smart App Control FAQ](https://support.microsoft.com/en-gb/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions).
@@ -54,6 +56,8 @@ Chinese is the default. Select **English** in the top right. The browser remembe
 | Port 18763 unavailable | Check which program is using the port. Close it only if you recognize it and can safely stop it, then try again. |
 
 ### If macOS blocks the first launch
+
+**Mac 首次打开被拦截？** 如果双击 CiteTree 或 `start_mac.command` 后提示无法验证开发者，请先确认文件来源可信，再前往 **系统设置 → 隐私与安全 → 安全性**，找到该文件，按提示选择 **仍要打开** 并验证身份。若没有看到该选项，请再次双击启动文件后返回设置。[Apple 官方说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)
 
 If macOS cannot verify the developer, continue only if you trust the source of the download. If macOS reports malware or a damaged file, stop instead.
 

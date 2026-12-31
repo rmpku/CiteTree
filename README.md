@@ -21,23 +21,22 @@
 
 ## 快速开始
 
-**[在线体验](https://rmpku.github.io/CiteTree/demo/#report)**　仅供报告演示。
+1. **在线体验**　[打开示例报告](https://rmpku.github.io/CiteTree/demo/#report)，用虚拟数据了解报告内容。
 
-**分析自己的论文**　下载适合你系统的本地版，解压后打开 CiteTree。
+2. **桌面版**　下载适合你系统的版本，完整解压后打开 CiteTree，即可分析自己的论文。
 
-[Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple 芯片](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
+   [Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple 芯片](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
 
-**源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)，解压后双击 Windows 的 `start_windows.bat` 或 macOS 的 `start_mac.command`。[安装说明](docs/guide.md#setup)　[交给本地 Agent 启动](AGENT-START.md)
+   [Windows 启动帮助](docs/guide.md#windows-startup) · [Mac 启动帮助](docs/guide.md#if-macos-blocks-the-first-launch)
 
-> [!IMPORTANT]
-> **Windows 首次打开被拦截？** 请先完整解压 ZIP。若 SmartScreen 提示「Windows 已保护你的电脑」，点击 **更多信息**，核对文件名和来源。仅在确认可信且系统提供选项时，点击 **仍要运行**。若提示恶意软件或被组织策略阻止，请停止操作。[详细说明](docs/guide.md#windows-startup)
+3. **源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip) 并完整解压。Windows 双击 `start_windows.bat`，macOS 双击 `start_mac.command`，也可以[交给本地 Agent 启动](AGENT-START.md)。
 
-> [!IMPORTANT]
-> **Mac 首次打开被拦截？** 如果双击 CiteTree 或 `start_mac.command` 后提示无法验证开发者，请先确认文件来源可信，再前往 **系统设置 → 隐私与安全 → 安全性**，找到该文件，按提示选择 **仍要打开** 并验证身份。若没有看到该选项，请再次双击启动文件后返回设置。[Apple 官方说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)
+   [安装说明](docs/guide.md#setup) · [Windows 启动帮助](docs/guide.md#windows-startup) · [Mac 启动帮助](docs/guide.md#if-macos-blocks-the-first-launch)
 
-1. **🌐 选择语言**　界面默认中文，点击右上角的 **English** 可切换到英文。
-2. **🔍 查找论文**　点击「开始引用分析」，输入论文题名、DOI 或 Google 学术个人主页链接。
-3. **选择分析范围**　仅生成清单、清单加作者统计、或同时分析正文。前两种无需模型。可在任务页仅补查专家，预览并按需复制匿名筛查摘要。
-4. **📊 查看结果**　在「任务与报告」中打开完整报告，核对引文并导出。
+## 如何分析自己的论文
 
-**隐私提示**　开启他引分析会将相关论文文本发送给所选模型。仅生成引用清单无需调用模型。
+1. **选择语言**　界面默认中文，点击右上角的 **English** 可切换到英文。
+2. **查找论文**　点击「开始引用分析」，输入论文题名、DOI 或 Google 学术个人主页链接，选择要分析的论文。
+3. **选择分析范围**　可以仅生成清单、同时统计作者，或进一步分析正文。只有正文分析需要模型。
+4. **查看结果**　在「任务与报告」中核对引文、导出报告，也可以单独补查专家或预览筛查摘要。
+5. **隐私提示**　自动检索会查询公开学术数据源。启用正文分析后，相关论文文本会发送给所选模型。[数据存储与隐私](docs/guide.md#storage-and-privacy)

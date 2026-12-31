@@ -21,23 +21,22 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 
 ## Quick start
 
-**[Try it online](https://rmpku.github.io/CiteTree/demo/?lang=en#report)** · Sample report only.
+1. **Online demo**　[Explore a sample report](https://rmpku.github.io/CiteTree/demo/?lang=en#report) with fictional data.
 
-**Analyze your own papers** · Download the app for your system, extract it and open CiteTree.
+2. **Desktop app**　Download the version for your system, extract the entire archive, and open CiteTree to analyze your own papers.
 
-[Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple silicon](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
+   [Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple silicon](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
 
-**Source edition** · [Download CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract, and run `start_windows.bat` or `start_mac.command`. [Setup guide](docs/guide.md#setup) · [Launch with a local agent (Chinese)](AGENT-START.md)
+   [Windows startup help](docs/guide.md#windows-startup) · [Mac startup help](docs/guide.md#if-macos-blocks-the-first-launch)
 
-> [!IMPORTANT]
-> **Windows protected your PC?** Extract the ZIP first. In a SmartScreen warning, select **More info** and check the filename and source. Choose **Run anyway** only if offered and you trust the file. Stop if Windows detects malware or an organization blocks the app. [Windows troubleshooting](docs/guide.md#windows-startup)
+3. **Source edition**　[Download CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip) and extract it. Run `start_windows.bat` on Windows or `start_mac.command` on macOS, or [use a local agent (Chinese)](AGENT-START.md).
 
-> [!IMPORTANT]
-> **First launch blocked on Mac?** If macOS cannot verify the developer after you double-click CiteTree or `start_mac.command`, first confirm that you trust the download. Go to **System Settings → Privacy & Security → Security**, find the launcher, choose **Open Anyway**, and authenticate if prompted. If the option is missing, try opening the launcher again and return to Settings. [Apple Support](https://support.apple.com/en-us/guide/mac-help/mh40616/mac)
+   [Setup guide](docs/guide.md#setup) · [Windows startup help](docs/guide.md#windows-startup) · [Mac startup help](docs/guide.md#if-macos-blocks-the-first-launch)
 
-1. **🌐 Choose a language.** CiteTree opens in Chinese. Select **English** at the top right to switch.
-2. **🔍 Find your papers.** Select **Start analysis** and enter a title, DOI, or Google Scholar profile.
-3. **Choose scope.** Inventory only, inventory with authors, or full-text analysis. Only the last needs a model. Use Tasks to refresh authors or preview anonymous diagnostics.
-4. **📊 Review the results.** Open **Tasks & reports** to check quotations and export your report.
+## How to analyze your papers
 
-**Privacy** · Citation analysis sends relevant paper text to the selected model. A citation list requires no model.
+1. **Choose a language.** CiteTree opens in Chinese. Select **English** at the top right to switch.
+2. **Find your papers.** Select **Start analysis**, enter a title, DOI, or Google Scholar profile, and choose your papers.
+3. **Choose the scope.** Build an inventory, add author statistics, or include full-text analysis. Only full-text analysis requires a model.
+4. **Review the results.** Open **Tasks & reports** to check quotations, export a report, refresh author records, or preview screening diagnostics.
+5. **Privacy.** Automatic searches query public scholarly sources. Full-text analysis sends relevant passages to the selected model. [Storage and privacy](docs/guide.md#storage-and-privacy)
