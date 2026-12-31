@@ -1,22 +1,34 @@
-// A document gets a fresh identity on each visit, including back/forward restores.
+// Hold a single connection per browser profile. When one tab closes another
+// takes the lock. A browser crash also closes the socket without a final POST.
 if (!offline) {
-  let tab, heartbeat
-  function signalTab(event) {
-    const payload = JSON.stringify({tab, event})
-    if (event === 'close' && navigator.sendBeacon?.('/tab', new Blob([payload], {type:'application/json'}))) return
-    fetch('/tab', {method:'POST', headers:{'Content-Type':'application/json'}, body:payload,
-      keepalive:true}).catch(()=>{})
+  let visit
+  async function watchWorkspace(signal) {
+    const response = await fetch('/tab', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body:'{"watch":true}', cache:'no-store', signal
+    })
+    if (!response.ok) throw Error('Workspace unavailable')
+    const reader = response.body.getReader()
+    while (!(await reader.read()).done) { /* Drain the local keepalive stream. */ }
   }
-  function joinWorkspace() {
-    if (tab) return
-    tab = Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('')
-    signalTab('open')
-    heartbeat = setInterval(()=>signalTab('open'), 30000)
+  async function joinWorkspace() {
+    if (visit) return
+    visit = new AbortController()
+    const {signal} = visit
+    while (!signal.aborted) {
+      try {
+        if (navigator.locks) {
+          await navigator.locks.request('citetree-workspace', {signal}, ()=>watchWorkspace(signal))
+        } else await watchWorkspace(signal)
+      } catch {
+        if (signal.aborted) return
+      }
+      if (!signal.aborted) await new Promise(resolve=>setTimeout(resolve,1000))
+    }
   }
   addEventListener('pagehide', () => {
-    clearInterval(heartbeat)
-    if (tab) signalTab('close')
-    tab = null
+    visit?.abort()
+    visit = null
   })
   addEventListener('pageshow', joinWorkspace)
   joinWorkspace()

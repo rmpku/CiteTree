@@ -1,5 +1,4 @@
 """Open the browser workspace without a separate controller window."""
-import json
 import os
 import sys
 from pathlib import Path
@@ -37,12 +36,11 @@ def verify(app):
             if marker not in response.read():
                 raise RuntimeError(path)
     app.check_running_version()
-    for event in ("open", "close"):
-        data = json.dumps({"tab": "a" * 32, "event": event}).encode()
-        request = Request(app.URL + "/tab", data, {"Origin": app.URL, "Content-Type": "application/json"})
-        with urlopen(request, timeout=5) as response:
-            if response.status != 200:
-                raise RuntimeError("Tab tracking unavailable")
+    request = Request(app.URL + "/tab", b'{"watch":true}',
+                      {"Origin": app.URL, "Content-Type": "application/json"})
+    with urlopen(request, timeout=5) as response:
+        if response.readline() != b".\n":
+            raise RuntimeError("Tab tracking unavailable")
     check = Request(
         app.URL + "/check-runtime", b"{}", {"Origin": app.URL, "Content-Type": "application/json"}
     )

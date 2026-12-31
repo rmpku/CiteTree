@@ -22,7 +22,7 @@ Choose a [release bundle](https://github.com/rmpku/CiteTree/releases/latest) mat
 
 Open CiteTree to launch the workspace directly in your default browser. No separate control window is needed. Open CiteTree again to return to the workspace. Codex CLI and API credentials are separate and optional.
 
-Close all CiteTree workspace tabs to quit. The local service waits about five seconds to allow refreshes. If a task is running, it waits for work to finish. Switching tabs or minimizing the browser does not request shutdown. If the browser crashes or cannot send a close notice, the service waits about three minutes without a tab signal. A suspended tab may need to be reopened. Session-only API settings are cleared when the service exits.
+Close all CiteTree workspace tabs to quit. The local service waits about five seconds to allow refreshes. If a task is running, it waits for work to finish. Switching tabs or minimizing the browser does not request shutdown. The local service monitors the browser connection, so it can also exit if the browser crashes. If the browser never connects, a desktop launch times out after about three minutes. Session-only API settings are cleared when the service exits.
 
 Use **Models → Check releases** to see new versions. Before updating, finish active tasks and close the workspace tabs. If you are upgrading from an earlier version with a controller window, click **Quit** there. Then extract and open the new copy. No automatic replacement or background update checks occur. Keep your projects outside the app folder. Desktop previews are not Apple-notarized or signed by a Windows publisher. Compare the SHA-256 digest with the release checksums before opening a download.
 

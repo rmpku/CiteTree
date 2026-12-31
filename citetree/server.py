@@ -1,4 +1,4 @@
-import base64, io, json, os, platform, re, subprocess, sys, tempfile, threading, time, webbrowser
+import base64, io, json, os, platform, re, select, subprocess, sys, tempfile, threading, time, webbrowser
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler
 from citetree.workspace import Queue, search, analysis_settings, DEFAULT_MODEL, DEFAULT_EFFORT
@@ -588,38 +588,19 @@ def submit_analysis(data, lists, reports):
 
 
 class BrowserTabs:
-    """Keep the local service alive while a workspace tab or a task needs it."""
+    """A workspace holds an HTTP response open until its last tab disconnects."""
 
     GRACE = 5
-    STALE = 180
+    STARTUP_TIMEOUT = 180
 
     def __init__(self):
         self.lock = threading.Lock()
-        self.live = {}
-        self.closed = {}
-        self.empty_since = None
+        self.deadline = None
         self.pending = 0
         self.stopping = False
 
-    def update(self, token, event):
-        if not isinstance(token, str) or not re.fullmatch(r"[0-9a-f]{32}", token):
-            raise ValueError("Invalid tab ID")
-        if event not in ("open", "close"):
-            raise ValueError("Invalid tab event")
-        with self.lock:
-            now = time.monotonic()
-            if event == "close":
-                self.live.pop(token, None)
-                # A late heartbeat must not resurrect a tab after pagehide.
-                self.closed[token] = now
-                if not self.live and (self.empty_since is None or self.empty_since > now):
-                    self.empty_since = now
-            elif token not in self.closed:
-                self.live[token] = now
-                self.empty_since = None
-
     def begin_request(self):
-        # A submission may be creating a project before it appears in the task list.
+        # Count in-flight requests too: submissions may not have registered a task yet.
         with self.lock:
             if self.stopping:
                 return False
@@ -630,16 +611,13 @@ class BrowserTabs:
         with self.lock:
             self.pending -= 1
 
+    def disconnected(self):
+        with self.lock:
+            self.deadline = time.monotonic() + self.GRACE
+
     def should_stop(self):
         with self.lock:
-            now = time.monotonic()
-            for tabs in (self.live, self.closed):
-                for token, last_seen in list(tabs.items()):
-                    if now - last_seen >= self.STALE:
-                        del tabs[token]
-                        if tabs is self.live and not self.live:
-                            self.empty_since = now
-            if self.live or self.pending or self.empty_since is None or now - self.empty_since < self.GRACE:
+            if self.pending or self.deadline is None or time.monotonic() < self.deadline:
                 return False
             with projects.lock:
                 if any(q.active or q.inventory.active for q in projects.groups.values()):
@@ -732,6 +710,24 @@ class Handler(SimpleHTTPRequestHandler):
         finally:
             self.server.tabs.end_request()
 
+    def watch_workspace(self):
+        # HTTP/1.0 closes this response when the browser aborts its fetch. Detect
+        # EOF even if a close notification cannot be sent (e.g. browser crash).
+        self.close_connection = True
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.end_headers()
+            while True:
+                self.wfile.write(b".\n")
+                if select.select([self.connection], [], [], 15)[0]:
+                    return
+        except (OSError, ValueError):
+            pass
+        finally:
+            self.server.tabs.disconnected()
+
     def handle_post(self):
         try:
             n = int(self.headers["Content-Length"])
@@ -739,8 +735,9 @@ class Handler(SimpleHTTPRequestHandler):
                 if self.headers.get_content_type() != "application/json" or not 0 < n <= 256:
                     return self.send_error(400)
                 data = json.loads(self.rfile.read(n))
-                self.server.tabs.update(data.get("tab"), data.get("event"))
-                return self.reply({"ok": True})
+                if data != {"watch": True}:
+                    return self.send_error(400)
+                return self.watch_workspace()
             if not 0 < n <= 100000000:
                 raise ValueError("文件过大 / File too large")
             if self.path in ("/check-runtime", "/test-connection"):
@@ -864,7 +861,7 @@ def create_server():
 def serve(host, *, launch=None, verify=None):
     if launch:
         # Avoid a stranded background process if the browser never opens the page.
-        host.tabs.empty_since = time.monotonic() + host.tabs.STALE
+        host.tabs.deadline = time.monotonic() + host.tabs.STARTUP_TIMEOUT
     worker = threading.Thread(target=host.serve_forever, daemon=True)
     worker.start()
     try:

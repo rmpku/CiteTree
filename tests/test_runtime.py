@@ -17,7 +17,6 @@ from citetree import runtime, server
 class BrowserTabTests(unittest.TestCase):
     def setUp(self):
         self.clock = 10
-        self.a, self.b = "a" * 32, "b" * 32
         self.jobs = SimpleNamespace(active={}, inventory=SimpleNamespace(active={}))
         project = SimpleNamespace(lock=threading.RLock(), groups={"queue": self.jobs})
         for ctx in (
@@ -30,27 +29,28 @@ class BrowserTabTests(unittest.TestCase):
 
     def test_last_tab_only_and_refresh(self):
         self.assertFalse(self.tabs.should_stop())
-        self.tabs.update(self.a, "open")
-        self.tabs.update(self.a, "close")
+        self.tabs.disconnected()
         self.clock += 4
         self.assertFalse(self.tabs.should_stop())
-        self.tabs.update(self.b, "open")
+        self.assertTrue(self.tabs.begin_request())
         self.clock += 10
         self.assertFalse(self.tabs.should_stop())
-        self.tabs.update(self.b, "close")
-        self.tabs.update(self.b, "open")  # Late delivery of a pre-close heartbeat.
+        self.tabs.disconnected()
+        self.tabs.end_request()
         self.clock += 5
         self.assertTrue(self.tabs.should_stop())
         self.assertFalse(self.tabs.begin_request())
 
-    def test_multiple_tabs_and_active_work(self):
-        self.tabs.update(self.a, "open")
-        self.tabs.update(self.b, "open")
-        self.tabs.update(self.a, "close")
+    def test_multiple_browsers_and_active_work(self):
+        for _ in range(2):
+            self.assertTrue(self.tabs.begin_request())
+        self.tabs.disconnected()
+        self.tabs.end_request()
         self.clock += 6
         self.assertFalse(self.tabs.should_stop())
         self.assertTrue(self.tabs.begin_request())
-        self.tabs.update(self.b, "close")
+        self.tabs.disconnected()
+        self.tabs.end_request()
         self.clock += 6
         self.assertFalse(self.tabs.should_stop())
         self.jobs.inventory.active["list"] = True
@@ -62,23 +62,32 @@ class BrowserTabTests(unittest.TestCase):
         self.jobs.active.clear()
         self.assertTrue(self.tabs.should_stop())
 
-    def test_crash_fallback_and_heartbeat(self):
-        self.tabs.update(self.a, "open")
-        self.clock += 120
-        self.tabs.update(self.a, "open")
-        self.clock += 120
-        self.assertFalse(self.tabs.should_stop())
-        self.clock += 61
-        self.assertFalse(self.tabs.should_stop())
-        self.clock += 5
-        self.assertTrue(self.tabs.should_stop())
+    def test_connection_loss(self):
+        from http.server import ThreadingHTTPServer
+        from urllib.request import Request, urlopen
 
-    def test_reject_bad_events(self):
-        for token, event in [("invalid", "close"), (self.a, "quit"), (None, "open")]:
-            with self.assertRaises(ValueError):
-                self.tabs.update(token, event)
-        self.clock += 500
-        self.assertFalse(self.tabs.should_stop())
+        with ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as host:
+            host.tabs = self.tabs
+            origin = "http://127.0.0.1:" + str(host.server_port)
+            with patch.object(server, "URL", origin):
+                # Use a real loopback socket. No pagehide or explicit close request.
+                worker = threading.Thread(target=host.handle_request, daemon=True)
+                worker.start()
+                req = Request(
+                    origin + "/tab",
+                    b'{"watch":true}',
+                    {"Origin": origin, "Content-Type": "application/json"},
+                )
+                with urlopen(req, timeout=3) as response:
+                    self.assertEqual(response.readline(), b".\n")
+                    self.assertFalse(self.tabs.should_stop())
+                worker.join(2)
+                for _ in range(100):
+                    if self.tabs.pending == 0:
+                        break
+                    threading.Event().wait(0.01)
+                self.clock += 5
+                self.assertTrue(self.tabs.should_stop())
 
 
 class LauncherVersionTests(unittest.TestCase):

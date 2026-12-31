@@ -26,10 +26,8 @@ async function check() {
         const isDemo = url.startsWith(demo)
         const name = decodeURIComponent(url.split('?')[0].slice((isDemo?demo:local).length)) || 'index.html'
         if (url===local+'tab') {
-          const {tab,event}=req.postDataJSON()
-          assert.match(tab,/^[0-9a-f]{32}$/)
-          assert.ok(['open','close'].includes(event))
-          return route.fulfill({json:{ok:true}})
+          assert.deepEqual(req.postDataJSON(),{watch:true})
+          return route.fulfill({body:'.'})
         }
         if (url===local+'models') return route.fulfill({json:providers()})
         if (url===local+'model-options') return route.fulfill({json:{
