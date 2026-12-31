@@ -169,13 +169,16 @@ async function settings(first = false) {
       incompatible:t('请更新版本','Update required'), timeout:t('检测超时','Timed out')
     }
     const login = {signed_in:t('已登录','Signed in'),signed_out:t('未登录','Signed out')}
-    show(el('#cli-state'), [state[cli?.state] || t('检测失败','Check failed'),cli?.version].filter(Boolean).join(' · '),cli?.state==='ready')
+    const source = cli?.source === 'desktop' ? t('客户端内置','Bundled with app') : ''
+    show(el('#cli-state'), [source, state[cli?.state] || t('检测失败','Check failed'),cli?.version].filter(Boolean).join(' · '),cli?.state==='ready')
     show(el('#login-state'), login[cli?.login] || t('未确认','Unknown'), login[cli?.login] ? cli.login==='signed_in' : null)
     show(el('#api-state'), providers?.API?t('已配置','Configured'):t('未配置','Not configured'),providers?.API || null)
     el('#cli-tip').textContent = !info ? t('无法读取检测结果。请退出旧版本并重新启动 CiteTree。','Could not run checks. Quit any older version and restart CiteTree.')
+      : cli?.state === 'missing' && /Mac/.test(navigator.platform)
+      ? t('未找到可用的 CLI。请将最新版 Codex 客户端放入「应用程序」，打开并登录后重新检测。仍未找到时，可按指南单独安装 Codex CLI。','Move the latest Codex app to Applications, open it, sign in and check again. If the CLI is still missing, follow the guide to install Codex CLI separately.')
       : cli?.state !== 'ready'
-      ? t('请安装或更新 Codex CLI，登录后重新检测。也可在下方选择兼容 API。','Install or update Codex CLI, sign in and check again, or select a compatible API below.')
-      : cli.login !== 'signed_in' ? t('请在本机完成 Codex 登录后重新检测。','Sign in to Codex on this computer, then check again.') : ''
+      ? t('请安装或更新 Codex 客户端或 CLI，登录后重新检测。也可在下方选择兼容 API。','Install or update the Codex app or CLI, sign in and check again, or select a compatible API below.')
+      : cli.login !== 'signed_in' ? t('已找到 CLI，但未确认 CLI 登录状态。请按指南登录 Codex CLI 后重新检测。','CLI detected. Sign-in could not be confirmed. Follow the guide to sign in to the CLI and check again.') : ''
     lock(false)
     fields(choice)
   }

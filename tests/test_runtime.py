@@ -12,6 +12,72 @@ from citetree import runtime, server
 
 
 class RuntimeTests(unittest.TestCase):
+    def test_mac_app_layouts_and_signature(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            app = home / "Applications/Codex.app"
+            for relative in ("codex", "codex-cli/CodexCLI.app/Contents/MacOS/codex"):
+                target = app / "Contents/Resources" / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.touch(mode=0o700)
+                with patch.object(runtime, "_mac_apps", return_value=[app]), patch.object(
+                    runtime, "_signed_cli", return_value=False
+                ):
+                    self.assertIsNone(runtime._mac_cli(home))
+                with patch.object(runtime, "_mac_apps", return_value=[app]), patch.object(
+                    runtime, "_signed_cli", return_value=True
+                ):
+                    self.assertEqual(runtime._mac_cli(home), str(target))
+                target.unlink()
+
+    def test_mac_discovery_does_not_launch_app(self):
+        home = Path.home()
+        moved = home / "Custom Location/Codex.app"
+        with patch(
+            "subprocess.run", return_value=subprocess.CompletedProcess([], 0, str(moved) + "\n")
+        ) as run:
+            apps = list(runtime._mac_apps(home))
+            self.assertIn(home / "Applications/Codex.app", apps)
+            self.assertIn(home / "Applications/ChatGPT.app", apps)
+            self.assertIn(moved, apps)
+            self.assertIn("URLForApplicationWithBundleIdentifier", run.call_args.args[0][-1])
+
+    @unittest.skipIf(os.name == "nt", "macOS search paths")
+    def test_client_only_detection_and_inference_use_same_executable(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(
+            Path, "home", return_value=Path(tmp)
+        ), patch.dict(os.environ, {"PATH": "/nonexistent"}), patch.object(
+            runtime.sys, "platform", "darwin"
+        ):
+            app = Path(tmp, "Custom Location/ChatGPT.app")
+            exe = app / "Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex"
+            exe.parent.mkdir(parents=True)
+            exe.touch(mode=0o700)
+            flags = "--skip-git-repo-check --ephemeral --sandbox --ignore-user-config"
+
+            def run(args, **kwargs):
+                self.assertEqual(args[0], str(exe))
+                if "-o" in args:
+                    Path(args[args.index("-o") + 1]).write_text('{"ok":true}')
+                return subprocess.CompletedProcess(args, 0, "1.2.3 " + flags, "")
+
+            original = Path.is_file
+            with patch.object(runtime, "_mac_apps", return_value=[app]), patch.object(
+                runtime, "_signed_cli", return_value=True
+            ), patch("subprocess.run", side_effect=run), patch.object(
+                Path, "is_file", lambda p: p.is_relative_to(tmp) and original(p)
+            ):
+                self.assertTrue(server.models()["Codex"])
+                info = runtime.inspect_cli()
+                self.assertEqual(
+                    info, dict(source="desktop", state="ready", version="1.2.3", login="signed_in")
+                )
+                self.assertTrue(server.infer("sample", "Codex")["ok"])
+                standalone = Path(tmp, ".codex/packages/standalone/current/bin/codex")
+                standalone.parent.mkdir(parents=True)
+                standalone.touch(mode=0o700)
+                self.assertEqual(runtime.codex_path(), str(standalone))
+
     def test_fallback_path_without_working_directory(self):
         with tempfile.TemporaryDirectory() as tmp, patch.object(
             Path, "home", return_value=Path(tmp)

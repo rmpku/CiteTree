@@ -31,7 +31,7 @@ async function check() {
         }})
         if (url===local+'check-runtime') {
           checks++
-          const cli=checks===1?{state:'missing'}:{state:'ready',version:'1.2.3',login:'signed_in'}
+          const cli=checks===1?{state:'missing'}:{state:'ready',version:'1.2.3',login:'signed_in',source:'desktop'}
           return route.fulfill({json:{cli,providers:providers()}})
         }
         if (url===local+'test-connection') {
@@ -95,6 +95,7 @@ async function check() {
       assert.ok(await p.locator('#probe').isDisabled())
       await p.locator('#rescan').click()
       await p.getByText('已登录',{exact:true}).waitFor()
+      assert.match(await p.locator('#cli-state').innerText(), /客户端内置.*1\.2\.3/)
       assert.equal(probes,0)
       await p.locator('#probe').click()
       await p.getByText('连接成功',{exact:true}).waitFor()

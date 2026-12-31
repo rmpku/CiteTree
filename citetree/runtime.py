@@ -3,10 +3,84 @@
 import os
 import re
 import subprocess
+import sys
 import tempfile
+import threading
+from functools import lru_cache
 from pathlib import Path
 from typing import NamedTuple
 from urllib.parse import urlsplit
+
+# macOS can put the CLI inside either application without adding it to PATH.
+# Query Launch Services for renamed/moved installs without opening the client.
+_MAC_LOOKUP = (
+    'ObjC.import("AppKit"); '
+    'const app = $.NSWorkspace.sharedWorkspace.URLForApplicationWithBundleIdentifier("com.openai.codex"); '
+    'app.isNil() ? "" : ObjC.unwrap(app.path)'
+)
+_MAC_LAYOUTS = (
+    "codex-cli/CodexCLI.app/Contents/MacOS/codex",
+    "codex",
+    "codex-cli/bin/codex",
+    "codex-cli",
+)
+_mac_lock = threading.Lock()
+
+
+def _mac_apps(home):
+    for folder in (Path("/Applications"), home / "Applications"):
+        for name in ("Codex.app", "ChatGPT.app"):
+            yield folder / name
+    try:
+        lookup = subprocess.run(
+            ["/usr/bin/osascript", "-l", "JavaScript", "-e", _MAC_LOOKUP],
+            capture_output=True,
+            text=True,
+            timeout=3,
+        )
+        app = Path(lookup.stdout.strip())
+        if not lookup.returncode and app.is_absolute() and app.suffix == ".app":
+            yield app
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+
+
+@lru_cache(maxsize=12)
+def _signed_cli(path, identity):
+    # The file identity invalidates the result when a client updates in place.
+    result = subprocess.run(
+        [
+            "/usr/bin/codesign",
+            "--verify",
+            '-R=anchor apple generic and certificate leaf[subject.OU] = "2DC432GLL2"',
+            str(path),
+        ],
+        capture_output=True,
+        timeout=10,
+    )
+    return result.returncode == 0
+
+
+def _mac_cli(home):
+    # An app name alone is not authorization to execute a binary.
+    with _mac_lock:
+        seen = set()
+        for app in _mac_apps(home):
+            if app in seen:
+                continue
+            seen.add(app)
+            for layout in _MAC_LAYOUTS:
+                candidate = app / "Contents/Resources" / layout
+                try:
+                    if not candidate.is_file() or not os.access(candidate, os.X_OK):
+                        continue
+                    st = candidate.stat()
+                    identity = (st.st_dev, st.st_ino, st.st_ctime_ns, st.st_size)
+                    if _signed_cli(candidate, identity):
+                        return str(candidate)
+                except (OSError, subprocess.TimeoutExpired):
+                    continue
+    return None
 
 
 def codex_path():
@@ -20,13 +94,15 @@ def codex_path():
         names = ("codex.exe", "codex.cmd", "codex.bat")
     else:
         roots.extend([Path("/opt/homebrew/bin"), Path("/usr/local/bin")])
+        if sys.platform == "darwin":
+            roots.append(home / ".codex/packages/standalone/current/bin")
         names = ("codex",)
     for folder in dict.fromkeys(roots):
         for name in names:
             path = folder / name
             if path.is_file() and os.access(path, os.X_OK):
                 return str(path)
-    return None
+    return _mac_cli(home) if sys.platform == "darwin" else None
 
 
 def cli_options(executable):
@@ -42,6 +118,8 @@ def inspect_cli():
     status = dict(state="missing", version="", login="unknown")
     if not exe:
         return status
+    if sys.platform == "darwin" and ".app/Contents/Resources/" in exe:
+        status["source"] = "desktop"
     status["state"] = "error"
     try:
         with tempfile.TemporaryDirectory() as tmp:

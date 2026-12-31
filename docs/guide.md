@@ -65,6 +65,8 @@ This option appears for about an hour after a blocked attempt. If it disappears,
 
 The local homepage shows a setup check once per browser profile. **Set up later** skips it. Reopen **Models** and select **Check again** after installing or signing in to [Codex CLI](https://developers.openai.com/codex/cli/). If a new installation changes the search path, quit and reopen CiteTree. The local checks inspect CLI availability, version, required options and sign-in status without running an inference.
 
+On macOS, CiteTree checks standalone installations first. If none is found, it looks inside Codex.app and ChatGPT.app in Applications and asks macOS for the registered Codex app. It checks the bundled CLI’s OpenAI signature before running it. **Bundled with app** identifies this source. If no CLI is found, move the updated app into Applications, open it and sign in, then select **Check again**. If necessary, install the standalone CLI using the guide above. A desktop login may not be available to the CLI. CiteTree checks the CLI’s own sign-in status.
+
 **Test connection** sends a fixed JSON request through the selected model. It sends no papers and may use credits. Signing in alone does not guarantee model access. Changing any selection resets the test status.
 
 To use an API without environment variables, select **Compatible API** and enter the full Chat Completions endpoint, model ID and API key. Use HTTPS or a loopback address for a local service. **Test connection** verifies the configuration and enables it for the running server, including its other browser tabs. The form never stores the key in project files or browser storage. Quit the local service to clear the session or change providers. Existing environment settings take precedence.
