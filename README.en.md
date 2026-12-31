@@ -1,10 +1,10 @@
-# 🌳 CiteTree
+# 🌳 CiteTree · Paper Citation Analysis
 
 🌐 [简体中文](README.md) · **English**
 
-**Who cites your work, and what do they say?** Find the researchers and institutions behind a citation, then jump to the exact passage.
+**Who cites your work, and what do they say?** CiteTree runs locally, retrieves citing papers from OpenAlex, and separates self-citations from independent citations. Explore researchers and institutions, then check the passage on the original PDF page.
 
-[⬇️ **Download CiteTree**](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)　·　[📖 User guide](docs/guide.md)　·　[🚀 Quick start](#quick-start)
+[⬇️ **Download CiteTree**](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)　·　[🌐 Website](https://rmpku.github.io/CiteTree/en.html)　·　[📖 User guide](docs/guide.md)　·　[🚀 Quick start](#quick-start)
 
 ![Fictional report showing citation trends, research topics, and citing institutions](docs/report-preview.png)
 
@@ -21,7 +21,7 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 
 ## Quick start
 
-Unzip the [download](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip) and double-click the launcher for your system. Keep the window open while dependencies install. If the browser does not open, visit the [local homepage](http://127.0.0.1:18763/). [First-time setup](docs/guide.md#setup)
+Unzip the [download](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip) and double-click the launcher for your system. Keep the window open while dependencies install. If the browser does not open, visit the [local homepage](http://127.0.0.1:18763/). [First-time setup](docs/guide.md#setup)
 
 | 🪟 Windows | 🍎 macOS |
 | :--- | :--- |

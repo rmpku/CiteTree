@@ -4,7 +4,7 @@
 
 ## Setup
 
-[Download the project](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip), extract the entire archive, and open the folder containing `server.py`.
+[Download the project](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract the entire archive, and open the folder containing `server.py`.
 
 - **Windows** — Double-click **start_windows.bat**. The first launch creates a private environment in the project folder and downloads the required packages. If the launcher cannot find a runtime, install [Python for Windows](https://www.python.org/downloads/windows/) (3.12 recommended) and reopen **start_windows.bat**.
 - **macOS** — Double-click **start_mac.command**. It reopens CiteTree if it is already running. On first use, it looks for a compatible runtime, including Anaconda, and uses an existing installation if all dependencies are available. Otherwise it creates a project-local environment and downloads the required packages. If prompted, install [Python for macOS](https://www.python.org/downloads/macos/) (3.12 recommended), then double-click the launcher again.

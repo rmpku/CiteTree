@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CiteTree 论文引用分析工具｜区分自引与他引，核对引用原文</title>
+<meta name="description" content="用 CiteTree 分析论文他引，查看引用你的学者、机构和企业，定位 PDF 原文与页码。支持 DOI、论文题名和 Google 学术主页检索，可导出报告辅助撰写基金申请书。">
+<link rel="canonical" href="https://rmpku.github.io/CiteTree/">
+<link rel="alternate" hreflang="zh-CN" href="https://rmpku.github.io/CiteTree/">
+<link rel="alternate" hreflang="en" href="https://rmpku.github.io/CiteTree/en.html">
+<link rel="alternate" hreflang="x-default" href="https://rmpku.github.io/CiteTree/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CiteTree 论文引用分析工具｜区分自引与他引，核对引用原文">
+<meta property="og:description" content="用 CiteTree 分析论文他引，查看引用你的学者、机构和企业，定位 PDF 原文与页码。支持 DOI、论文题名和 Google 学术主页检索，可导出报告辅助撰写基金申请书。">
+<meta property="og:url" content="https://rmpku.github.io/CiteTree/">
+<meta property="og:image" content="https://rmpku.github.io/CiteTree/report-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="tree.svg">
+<link rel="stylesheet" href="site.css">
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CiteTree",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Windows, macOS",
+  "description": "用 CiteTree 分析论文他引，查看引用你的学者、机构和企业，定位 PDF 原文与页码。支持 DOI、论文题名和 Google 学术主页检索，可导出报告辅助撰写基金申请书。",
+  "url": "https://rmpku.github.io/CiteTree/",
+  "downloadUrl": "https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip",
+  "sameAs": "https://github.com/rmpku/CiteTree",
+  "image": "https://rmpku.github.io/CiteTree/report-preview.png",
+  "inLanguage": [
+    "zh-CN",
+    "en"
+  ]
+}</script>
+<script defer src="site.js"></script>
+</head>
+<body>
+<header class="hero">
+<nav class="wrap"><a class="brand" href="./"><img src="tree.svg" alt="">CiteTree</a>
+<div class="links"><a class="jump" href="#reports">报告示例</a><a class="jump" href="#start">快速开始</a>
+<a href="https://github.com/rmpku/CiteTree">GitHub ↗</a><a href="en.html" lang="en">English</a></div></nav>
+<div class="wrap intro">
+<div><div class="kicker">CiteTree　/　论文引用分析</div>
+<h1>谁引用了你的论文？<span>他们怎么说？</span></h1>
+<p>区分自引与他引，看看哪些学者、大学和企业引用了你的研究。沿着报告中的高亮引文，回到论文原页核对上下文。</p>
+<div class="actions"><a class="download" href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>下载 CiteTree</a>
+<a href="#reports">查看示例报告 ↓</a></div>
+<small>Windows · macOS　/　本机运行，支持中英文</small></div>
+<img class="art" src="canopy.svg" alt="" width="640" style="height:auto">
+</div></header>
+<main>
+<section id="reports" class="wrap">
+<div class="kicker">报告示例</div>
+<div class="titles"><h2>从他引统计到原文证据</h2>
+<div class="tabs"><a href="#overview">报告概览</a><a href="#people">学者与机构</a><a href="#passage">引用原文</a></div></div>
+<figure id="overview"><a href="report-preview.png"><img src="report-preview.png" alt="论文他引趋势、评价倾向和引用机构分布"></a><figcaption>虚拟示例 · 256 篇候选论文中，排除 16 篇自引后剩下 240 篇他引。点击图片查看大图。</figcaption></figure>
+<figure id="people"><a href="scholars.png"><img src="scholars.png" alt="学者档案与主要引用机构"></a><figcaption>虚拟示例 · 在应用里点击学者卡片，可以查看该学者署名论文中的引文。</figcaption></figure>
+<figure id="passage"><a href="citation-evidence.png"><img src="citation-evidence.png" alt="ImageSentinel 论文第 3 页的高亮引文与原始段落"></a><figcaption>引文示例 · 对照 PDF 第 3 页的上下文，核实引用措辞后再用于基金申请书的研究基础说明。</figcaption></figure>
+</section>
+<section id="start" class="steps"><div class="wrap"><div class="kicker">快速开始</div>
+<h2>做一份论文他引分析报告</h2>
+<ol><li><h3>下载并解压</h3><p>Windows 双击 <code>start_windows.bat</code>，macOS 双击 <code>start_mac.command</code>。首次启动需要联网准备环境。</p></li><li><h3>选择代表作</h3><p>输入题名、DOI 或 Google 学术个人主页链接，核对论文和作者。只要引用清单时，取消勾选「他引分析」。</p></li><li><h3>回查原文，导出报告</h3><p>用本机 Codex CLI 或兼容 API 分析引文。在「任务与报告」核对原句和页码，再导出 Word、HTML 或打印为 PDF。</p></li></ol>
+<div class="actions"><a href="https://github.com/rmpku/CiteTree#快速开始">首次启动说明 ↗</a><a href="https://github.com/rmpku/CiteTree/blob/main/docs/guide.md">使用指南（英文） ↗</a></div>
+</div></section>
+<section class="wrap"><h2>常见问题</h2>
+<details><summary>为什么他引数量和 Google 学术不同？</summary><p>Google 学术主页可用来选择代表作。CiteTree 自动检索的是 OpenAlex 中与所选版本匹配的施引论文。数据库覆盖范围、版本归并和自引识别都会影响统计结果。</p></details><details><summary>每篇论文都能看到引用原文吗？</summary><p>需要有可读取的全文。没有全文的记录仍保留在清单中，你可以补充有权使用的 PDF。姓名相近或身份信息冲突时，请人工核实作者。</p></details><details><summary>论文内容会发送到哪里？</summary><p>项目和报告默认保存在本机。检索时会向学术服务发送查询信息；启用他引分析时，相关论文文本会发送给所选模型。只生成清单不调用模型。</p></details>
+</section>
+</main>
+<footer class="wrap"><a href="https://github.com/rmpku/CiteTree">CiteTree · GitHub ↗</a><div class="links"><a href="https://github.com/rmpku/CiteTree/releases">版本记录</a><a href="https://github.com/rmpku/CiteTree/issues">反馈问题</a></div></footer>
+</body></html>

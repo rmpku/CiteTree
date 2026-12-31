@@ -46,6 +46,14 @@ reports/
 !/citetree/server.py
 !/citetree/visuals.py
 !/citetree/workspace.py
+!/docs/.nojekyll
+!/docs/tree.svg
+!/docs/canopy.svg
+!/docs/index.html
+!/docs/en.html
+!/docs/site.css
+!/docs/site.js
+!/docs/sitemap.xml
 !/docs/citation-evidence.png
 !/docs/guide.md
 !/docs/report-preview.png
