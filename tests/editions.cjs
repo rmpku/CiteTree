@@ -17,13 +17,30 @@ async function check() {
       p.on('console', m=>{ if (m.type()==='error') errors.push(m.text()) })
       const demo = 'https://example.test/CiteTree/demo/'
       const local = 'http://127.0.0.1:18763/'
+      let checks=0, probes=0, api=false
+      const providers = () => ({Codex:checks>1,API:api})
       // Serve only files from the requested edition. No live tasks, searches or providers.
       await p.route('**/*', async route => {
         const req = route.request(), url = req.url()
         if (url.startsWith('file:')) return route.continue()
         const isDemo = url.startsWith(demo)
         const name = decodeURIComponent(url.split('?')[0].slice((isDemo?demo:local).length)) || 'index.html'
-        if (url.startsWith(local) && ['models','model-options'].includes(name)) return route.fulfill({json:{}})
+        if (url===local+'models') return route.fulfill({json:providers()})
+        if (url===local+'model-options') return route.fulfill({json:{
+          Codex:[{id:'test-cli',efforts:['medium']}], API:api?[{id:'test-api',efforts:[]}]:[]
+        }})
+        if (url===local+'check-runtime') {
+          checks++
+          const cli=checks===1?{state:'missing'}:{state:'ready',version:'1.2.3',login:'signed_in'}
+          return route.fulfill({json:{cli,providers:providers()}})
+        }
+        if (url===local+'test-connection') {
+          const payload=req.postDataJSON()
+          probes++
+          assert.equal(payload.confirm,true)
+          if (payload.model==='API') api=payload.key==='test-credential'
+          return route.fulfill({json:{status:'ok'}})
+        }
         if (req.method() !== 'GET' || (!isDemo && !url.startsWith(local)) || !/^[\w.-]+\.(html|js|css|svg|webp)$/.test(name)) {
           errors.push('Unexpected request: '+url)
           return route.abort()
@@ -74,7 +91,29 @@ async function check() {
       await p.goto(demo+'#tasks')
       assert.equal(await p.locator('#taskList').count(),0)
       await p.goto(local)
+      await p.getByText('未找到',{exact:true}).waitFor()
+      assert.ok(await p.locator('#probe').isDisabled())
+      await p.locator('#rescan').click()
+      await p.getByText('已登录',{exact:true}).waitFor()
+      assert.equal(probes,0)
+      await p.locator('#probe').click()
+      await p.getByText('连接成功',{exact:true}).waitFor()
+      await p.locator('.setup .provider').selectOption('API')
+      await p.getByText('连接未测试',{exact:true}).waitFor()
+      await p.locator('#api-form input[type=url]').fill('https://example.invalid/v1/chat/completions')
+      await p.locator('#api-form input[type=text]').fill('test-api')
+      await p.locator('#api-form input[type=password]').fill('test-credential')
+      await p.locator('#probe').click()
+      await p.getByText('连接成功',{exact:true}).waitFor()
+      assert.equal(probes,2)
+      assert.equal(await p.locator('#api-form input[type=password]').inputValue(),'')
+      assert.equal(await p.locator('.setup .model-id').inputValue(),'test-api')
+      await p.locator('#save-model').click()
+      await p.locator('#stage input[name=term]').waitFor()
+      assert.doesNotMatch(JSON.stringify(await p.context().storageState()), /test-credential/)
+      await p.goto(local)
       await p.locator('#home .primary').click()
+      assert.equal(checks,2)
       await p.locator('#stage input[name=term]').waitFor()
       await p.goto(local+'#report')
       assert.equal(await p.locator('.demo-notice').count(),0)

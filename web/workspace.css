@@ -1206,3 +1206,30 @@ dialog.wide.report-dialog {width:min(96%,1220px);max-height:94vh}
 @media(max-width:870px){
  .report-dialog .ct-matrix {display:block}
 }
+
+.setup-card {background:#f0f7f2;border:1px solid #dbeae1;border-radius:12px;padding:5px 16px}
+.setup-card>div,.setup-links,.setup-test,.setup-actions {display:flex;align-items:center;gap:12px;justify-content:space-between}
+.setup-card>div {padding:8px 0;font-size:14px}
+.setup-card>div+div {border-top:1px solid #dce9e2}
+.setup-card span {color:#526b61;text-align:right}
+.setup [data-ok=true] {color:#05634c}
+.setup [data-ok=true]::before {content:"✓ ";font-weight:700}
+.setup [data-ok=false] {color:#955312}
+.setup-links {margin:10px 0;font-size:14px}
+.setup .small,.setup small {color:#536f65;font-size:13px;line-height:1.55;margin:8px 0}
+.setup #cli-tip:empty {display:none}
+.setup .model-fields select {width:100%;text-overflow:ellipsis}
+.setup .enter-api .model-fields {grid-template-columns:1fr}
+.setup .enter-api label:not(:first-child),.setup .enter-api .model-help {display:none}
+.setup-test {justify-content:flex-start;font-size:14px;margin-top:18px}
+.setup-test button {flex:none}
+.setup-actions {justify-content:flex-end;margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.setup .primary {margin-top:0}
+.setup button:disabled {cursor:default;opacity:.55}
+@media(max-width:550px){
+  .setup .model-fields {grid-template-columns:1fr 1fr;gap:0 10px}
+  .setup .model-fields label:first-child {grid-column:1/-1}
+  .setup .model-fields select {height:40px;padding:6px}
+  .setup-card {padding:4px 10px}
+  .setup-actions,.setup-links {flex-wrap:wrap}
+}

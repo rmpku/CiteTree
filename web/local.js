@@ -83,20 +83,143 @@ function modelFields(box, mode='settings', job=null) {
   name.onchange = ()=>{levels(level.value);persist()}
   level.onchange = persist
 }
-async function settings() {
+async function settings(first = false) {
   await modelsReady
-  modal(t('模型设置','Model settings'), `<p class="small">${providers?t('这里保存新项目的默认设置。提交或继续分析时可以单独调整。','Save defaults for new projects. Override them when submitting or resuming a task.'):localHint()}</p>
+  if (first && (dlg.open || !$('#home'))) return
+  if (offline || !providers) return modal(t('模型设置','Model settings'), localHint())
+  const title = first ? t('首次使用 · 运行环境检测','Welcome · System check') : t('模型设置','Model settings')
+  modal(title, `<div class="setup">
+    <div class="setup-card">
+      <div><strong>${t('本地服务','Local server')}</strong><span data-ok="true">${t('已启动','Running')}</span></div>
+      <div><strong>Codex CLI</strong><span id="cli-state"></span></div>
+      <div><strong>${t('Codex 登录','Codex sign-in')}</strong><span id="login-state"></span></div>
+      <div><strong>${t('兼容 API','Compatible API')}</strong><span id="api-state"></span></div>
+    </div>
+    <div class="setup-links"><a class="link" href="https://developers.openai.com/codex/cli/" target="_blank" rel="noopener noreferrer">${t('安装与登录指南','Installation and sign-in')} ↗</a>
+    ${first ? `<button class="link" id="setup-lang">${t('English','中文')}</button>` : ''}
+    <button class="link" id="rescan">${t('重新检测','Check again')}</button></div>
+    <p class="small" id="cli-tip" role="status"></p>
     <div class="model-choice"></div>
-    <p class="small">${t('Codex 使用本机登录。兼容 API 需设置 CITE_URL、CITE_KEY 和 CITE_MODEL。可用 CITE_MODELS 和 CITE_REASONING_EFFORTS 添加选项，以英文逗号分隔。','Codex uses the local sign-in. For an API set CITE_URL, CITE_KEY and CITE_MODEL. Add comma-separated CITE_MODELS and CITE_REASONING_EFFORTS for more choices.')}</p>
-    <button class="primary" id="save-model">${t('保存设置','Save settings')}</button>`)
-  const box = dlg.querySelector('.model-choice')
-  modelFields(box)
-  $('#save-model').onclick = ()=>{
-    localStorage.citeTreeModelDefault = JSON.stringify(modelSelection(box))
+    <div id="api-form" hidden>
+      <label>${t('接口完整地址','Chat Completions endpoint')}<input type="url" placeholder="https://…/v1/chat/completions" autocomplete="off"></label>
+      <label>${t('模型 ID','Model ID')}<input type="text" autocomplete="off" spellcheck="false"></label>
+      <label>API Key<input type="password" autocomplete="off" spellcheck="false"></label>
+      <small>${t('请确认服务商和地址可信。仅支持 HTTPS 或本机地址。测试成功后供本次运行使用，退出本地服务即清除。','Use a trusted HTTPS or loopback endpoint. A successful test enables this API until the local server exits.')}</small>
+    </div>
+    <div class="setup-test"><button class="outline" id="probe">${t('测试连接','Test connection')}</button><strong role="status" id="connection"></strong></div>
+    <p class="small">${t('点击测试会向所选模型发送一条固定请求，可能消耗额度。不会发送论文。仅生成引用清单无需模型。','Testing sends a fixed prompt to the selected model and may use credits. No papers are sent. Citation lists need no model.')}</p>
+    <div class="setup-actions">${first ? button(t('稍后设置','Set up later'),'dlg.close()','link') : ''}
+    <button class="primary" id="save-model">${first ? t('开始引用分析','Start analysis') : t('保存设置','Save settings')}</button></div>
+  </div>`)
+  const panel = dlg.querySelector('.setup')
+  const el = selector => panel.querySelector(selector)
+  const box = el('.model-choice'), form = el('#api-form'), probe = el('#probe'), scan = el('#rescan')
+  const save = el('#save-model'), connection = el('#connection')
+  const inputs = [...form.querySelectorAll('input')]
+  const wipe = () => inputs.forEach(input=>{input.value=''})
+  dlg.addEventListener('close', wipe, {once:true})
+  let cli, busy = false
+  function show(node, text, ok) {
+    node.textContent = text
+    node.dataset.ok = ok == null ? '' : String(ok)
+  }
+  function update() {
+    const api = el('.provider').value === 'API'
+    form.hidden = !api || !!providers?.API
+    box.classList.toggle('enter-api', !form.hidden)
+    probe.disabled = busy || (!api && (!providers?.Codex || ['missing','incompatible'].includes(cli?.state) || cli?.login==='signed_out'))
+    save.disabled = busy || !form.hidden
+    show(connection,t('连接未测试','Connection not tested'))
+  }
+  function lock(value) {
+    busy = value
+    if (first) el('#setup-lang').disabled = value
+    scan.disabled = save.disabled = probe.disabled = value
+    for (const field of panel.querySelectorAll('select,input')) {
+      if (value) {
+        field.dataset.locked = String(field.disabled)
+        field.disabled = true
+      } else field.disabled = field.dataset.locked === 'true'
+    }
+  }
+  function fields(choice) {
+    modelFields(box,'settings',choice)
+    update()
+  }
+  fields(!providers.Codex && providers.API ? {model:'API'} : null)
+  if(first) el('#setup-lang').onclick = () => {
+    dlg.close()
+    switchLanguage()
+    settings(true)
+  }
+  box.onchange = update
+  form.oninput = update
+  scan.onclick = async () => {
+    const choice = modelSelection(box)
+    lock(true)
+    show(el('#cli-state'), t('检测中…','Checking…'))
+    show(connection,t('连接未测试','Connection not tested'))
+    for(const id of ['#login-state','#api-state','#cli-tip']) show(el(id),'')
+    const [info] = await Promise.all([post('check-runtime',{}).catch(()=>null),loadModels()])
+    if (!panel.isConnected || !dlg.open) return
+    cli = info?.cli
+    if (info) providers = info.providers
+    const state = {
+      ready: t('已检测','Detected'), missing:t('未找到','Not found'),
+      incompatible:t('请更新版本','Update required'), timeout:t('检测超时','Timed out')
+    }
+    const login = {signed_in:t('已登录','Signed in'),signed_out:t('未登录','Signed out')}
+    show(el('#cli-state'), [state[cli?.state] || t('检测失败','Check failed'),cli?.version].filter(Boolean).join(' · '),cli?.state==='ready')
+    show(el('#login-state'), login[cli?.login] || t('未确认','Unknown'), login[cli?.login] ? cli.login==='signed_in' : null)
+    show(el('#api-state'), providers?.API?t('已配置','Configured'):t('未配置','Not configured'),providers?.API || null)
+    el('#cli-tip').textContent = !info ? t('无法读取检测结果。请退出旧版本并重新启动 CiteTree。','Could not run checks. Quit any older version and restart CiteTree.')
+      : cli?.state !== 'ready'
+      ? t('请安装或更新 Codex CLI，登录后重新检测。也可在下方选择兼容 API。','Install or update Codex CLI, sign in and check again, or select a compatible API below.')
+      : cli.login !== 'signed_in' ? t('请在本机完成 Codex 登录后重新检测。','Sign in to Codex on this computer, then check again.') : ''
+    lock(false)
+    fields(choice)
+  }
+  probe.onclick = async () => {
+    const choice = modelSelection(box)
+    const payload = {...choice, confirm:true}
+    const adding = !form.hidden
+    if (adding) {
+      const [url,modelId,key] = inputs.map(input=>input.value.trim())
+      if (!url || !modelId || !key) return show(connection,t('请填写全部 API 信息','Complete all API fields'),false)
+      Object.assign(payload,{url,modelId,key,effort:''})
+    }
+    lock(true)
+    show(connection,t('正在测试…','Testing…'))
+    const result = await post('test-connection',payload).catch(()=>({status:'failed'}))
+    if (adding && result.status==='ok') {
+      wipe()
+      await loadModels()
+    }
+    if (!panel.isConnected || !dlg.open) return
+    lock(false)
+    if (adding && result.status==='ok') fields({model:'API',modelId:payload.modelId,effort:''})
+    else update()
+    const message = {
+      ok:t('连接成功','Connected'), busy:t('已有测试在进行','Another test is running'),
+      timeout:t('测试超时，请稍后重试','Timed out. Try again later.'),
+      auth:t('认证失败，请核对权限和密钥','Check your API key and permissions.'),
+      invalid:t('请核对地址和模型设置','Check the endpoint and model settings.'),
+      configured:t('配置已变更，请重新检测','Configuration changed. Check again.'),
+      unexpected:t('模型返回格式不符','Unexpected model response')
+    }
+    show(connection,message[result.status] || t('测试失败，请核对网络、登录和模型权限','Check network, sign-in and model access.'),result.status==='ok')
+  }
+  save.onclick = ()=>{
+    try { localStorage.citeTreeModelDefault = JSON.stringify(modelSelection(box)) } catch {}
     draftModel = null
     dlg.close()
-    if($('#reviewForm .model-choice')) modelFields($('#reviewForm .model-choice'),'submit')
+    if(first) start()
+    else if($('#reviewForm .model-choice')) modelFields($('#reviewForm .model-choice'),'submit')
   }
+  if (first) {
+    try { localStorage.citeTreeSetupSeen = '1' } catch {}
+  }
+  scan.onclick()
 }
 const encode = file => new Promise((resolve, reject) => {
   let reader = new FileReader();

@@ -5,7 +5,7 @@ import threading
 import tkinter as tk
 from tkinter import messagebox, ttk
 from pathlib import Path
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 import webbrowser
 
 RELEASES = "https://github.com/rmpku/CiteTree/releases/latest"
@@ -41,6 +41,12 @@ def verify(app):
         with urlopen(app.URL + path, timeout=10) as response:
             if marker not in response.read():
                 raise RuntimeError(path)
+    check = Request(
+        app.URL + "/check-runtime", b"{}", {"Origin": app.URL, "Content-Type": "application/json"}
+    )
+    with urlopen(check, timeout=20) as response:
+        if b'"login"' not in response.read():
+            raise RuntimeError("Local checks unavailable")
     if not app.word({"example": True, "rows": []}).startswith(b"PK"):
         raise RuntimeError("Word export failed")
     for path in ("templates/priority_template.html", "rules/dimension_rules.json"):

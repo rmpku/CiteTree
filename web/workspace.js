@@ -940,3 +940,8 @@ function exportContent() {
 }
 window.addEventListener('hashchange', route)
 route()
+
+// Only the local homepage shows setup automatically. Reports and previews stay unobstructed.
+if (!offline && $('#home') && !location.hash) {
+  try { if (!localStorage.citeTreeSetupSeen) settings(true) } catch {}
+}

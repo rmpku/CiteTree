@@ -1,4 +1,4 @@
-import base64, io, json, os, re, shutil, subprocess, sys, tempfile, threading, webbrowser
+import base64, io, json, os, re, subprocess, sys, tempfile, threading, webbrowser
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler
 from citetree.workspace import Queue, search, analysis_settings, DEFAULT_MODEL, DEFAULT_EFFORT
@@ -8,7 +8,7 @@ from citetree.priority import REPORT as READING_REPORT
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 import pypdfium2 as pdf
-from citetree import reporting
+from citetree import reporting, runtime as setup
 from PIL import ImageDraw
 from docx import Document
 from docx.shared import Inches
@@ -19,8 +19,8 @@ URL = "http://127.0.0.1:18763"
 
 def models():
     return {
-        "Codex": bool(shutil.which("codex")),
-        "API": all(os.getenv("CITE_" + k) for k in ("URL", "KEY", "MODEL")),
+        "Codex": bool(setup.codex_path()),
+        "API": bool(setup.configured_api()),
     }
 
 
@@ -40,7 +40,8 @@ def model_options():
     except (OSError, KeyError, ValueError, TypeError, AttributeError):
         pass
     levels = [x.strip() for x in os.getenv("CITE_REASONING_EFFORTS", "").split(",") if x.strip()]
-    for name in dict.fromkeys([os.getenv("CITE_MODEL", ""), *os.getenv("CITE_MODELS", "").split(",")]):
+    api = setup.configured_api()
+    for name in dict.fromkeys([api.model if api else "", *os.getenv("CITE_MODELS", "").split(",")]):
         if name.strip():
             options["API"].append(dict(id=name.strip(), efforts=levels))
     if not options["Codex"]:
@@ -58,10 +59,11 @@ def validate_selection(data):
         raise ValueError("模型或推理强度不可用，请刷新后重新选择 / Refresh model options")
 
 
-def infer(prompt, model, model_id="", effort=""):
-    if not models().get(model):
-        raise ValueError("模型未配置 / Model unavailable")
+def infer(prompt, model, model_id="", effort="", *, api=None, timeout=240):
     if model == "Codex":
+        executable = setup.codex_path()
+        if not executable:
+            raise ValueError("未检测到 Codex / Codex not found")
         flags = ["--model", model_id] if model_id else []
         if effort:
             flags.extend(["-c", "model_reasoning_effort=" + json.dumps(effort)])
@@ -69,7 +71,7 @@ def infer(prompt, model, model_id="", effort=""):
             out = Path(d) / "answer.txt"
             proc = subprocess.run(
                 [
-                    shutil.which("codex") or "codex",
+                    executable,
                     "exec",
                     "--skip-git-repo-check",
                     "--ephemeral",
@@ -85,7 +87,8 @@ def infer(prompt, model, model_id="", effort=""):
                 encoding="utf-8",
                 cwd=d,
                 capture_output=True,
-                timeout=240,
+                timeout=timeout,
+                **setup.cli_options(executable),
             )
             if proc.returncode or not out.exists():
                 raise ValueError("Codex 调用失败，请检查登录及网络 / Check Codex login and network")
@@ -94,21 +97,22 @@ def infer(prompt, model, model_id="", effort=""):
             fields = dict(re.findall(r"^(model|reasoning effort): ([\w./-]+)\s*$", header, re.M))
             runtime = dict(modelId=fields.get("model"), effort=fields.get("reasoning effort"))
     else:
+        api = api or setup.configured_api()
+        if model != "API" or not api:
+            raise ValueError("模型未配置 / Model unavailable")
         body = {
-            "model": model_id or os.environ["CITE_MODEL"],
+            "model": model_id or api.model,
             "messages": [{"role": "user", "content": prompt}],
         }
         if effort:
             body["reasoning_effort"] = effort
         req = Request(
-            os.environ["CITE_URL"],
+            api.url,
             json.dumps(body).encode(),
-            {
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + os.environ["CITE_KEY"],
-            },
+            {"Content-Type": "application/json"},
         )
-        with urlopen(req, timeout=240) as resp:
+        req.add_unredirected_header("Authorization", "Bearer " + api.key)
+        with urlopen(req, timeout=timeout) as resp:
             response = json.load(resp)
             raw = response["choices"][0]["message"]["content"]
             runtime = {
@@ -118,6 +122,50 @@ def infer(prompt, model, model_id="", effort=""):
     result = json.loads(raw[raw.index("{") : raw.rindex("}") + 1])
     result["runtime"] = runtime
     return result
+
+
+_test_lock = threading.Lock()
+
+
+def test_connection(data):
+    """Only an explicit action may send the fixed probe. Never echo provider output."""
+    if not isinstance(data, dict) or data.get("confirm") is not True or data.get("model") not in ("Codex", "API"):
+        return {"status": "invalid"}
+    if not _test_lock.acquire(blocking=False):
+        return {"status": "busy"}
+    try:
+        return _run_probe(data)
+    finally:
+        _test_lock.release()
+
+
+def _run_probe(data):
+    try:
+        api = None
+        if "key" in data or "url" in data:
+            if data["model"] != "API" or setup.configured_api():
+                return {"status": "configured"}
+            api = setup.api_form(data)
+            choice = dict(model="API", modelId=api.model, effort="")
+        else:
+            choice = analysis_settings(data)
+            validate_selection(choice)
+    except (KeyError, ValueError, TypeError, AttributeError):
+        return {"status": "invalid"}
+    try:
+        result = infer('Respond only with the JSON object {"ok":true}.', choice["model"],
+                       choice["modelId"], choice["effort"], api=api, timeout=45)
+        if result.get("ok") is not True:
+            return {"status": "unexpected"}
+        if api:
+            setup.session_api = api
+        return {"status": "ok"}
+    except (subprocess.TimeoutExpired, TimeoutError):
+        return {"status": "timeout"}
+    except HTTPError as exc:
+        return {"status": "auth" if exc.code in (401, 403) else "failed"}
+    except Exception:
+        return {"status": "failed"}
 
 
 def printable(text):
@@ -573,6 +621,8 @@ class Handler(SimpleHTTPRequestHandler):
             or self.headers.get("Host") != URL[7:]
             or self.path
             not in (
+                "/check-runtime",
+                "/test-connection",
                 "/word",
                 "/search",
                 "/submit",
@@ -595,6 +645,12 @@ class Handler(SimpleHTTPRequestHandler):
             n = int(self.headers["Content-Length"])
             if not 0 < n <= 100000000:
                 raise ValueError("文件过大 / File too large")
+            if self.path in ("/check-runtime", "/test-connection"):
+                if self.headers.get_content_type() != "application/json" or n > 16384:
+                    return self.send_error(400)
+                if self.path == "/check-runtime":
+                    return self.reply(dict(cli=setup.inspect_cli(), providers=models()))
+                return self.reply(test_connection(json.loads(self.rfile.read(n))))
             data = json.loads(self.rfile.read(n))
             jobs = projects.lookup(data.get("id"))
             inventories = jobs.inventory

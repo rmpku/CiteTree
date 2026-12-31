@@ -147,7 +147,7 @@ class ModelTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 server.validate_selection(dict(args, modelId="hidden"))
 
-    @patch("citetree.server.models", return_value={"Codex": True})
+    @patch("citetree.runtime.codex_path", return_value="/bin/codex")
     def test_cli_runtime_from_header_only(self, _):
         def run(cmd, **kwargs):
             Path(cmd[cmd.index("-o") + 1]).write_text('{"runtime":{"modelId":"fake"}}')
