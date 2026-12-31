@@ -29,7 +29,7 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 
    [Windows startup help](docs/guide.md#windows-startup) · [Mac startup help](docs/guide.md#if-macos-blocks-the-first-launch)
 
-3. **Source edition**　[Download CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip) and extract it. Run `start_windows.bat` on Windows or `start_mac.command` on macOS, or [use a local agent (Chinese)](AGENT-START.md).
+3. **Source edition**　[Download CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip) ([let your local AI assistant inspect and launch it](AGENT-START.md)). Use an assistant with local file and command access, such as Codex. To launch manually, extract the archive and run `start_windows.bat` on Windows or `start_mac.command` on macOS.
 
    [Setup guide](docs/guide.md#setup) · [Windows startup help](docs/guide.md#windows-startup) · [Mac startup help](docs/guide.md#if-macos-blocks-the-first-launch)
 

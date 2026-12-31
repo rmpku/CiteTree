@@ -29,7 +29,7 @@
 
    [Windows 启动帮助](docs/guide.md#windows-startup) · [Mac 启动帮助](docs/guide.md#if-macos-blocks-the-first-launch)
 
-3. **源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip) 并完整解压。Windows 双击 `start_windows.bat`，macOS 双击 `start_mac.command`，也可以[交给本地 Agent 启动](AGENT-START.md)。
+3. **源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)（[让你的大模型解析并打开](AGENT-START.md)）。请使用能读取本机文件并执行命令的助手，如 Codex。也可手动解压，Windows 双击 `start_windows.bat`，macOS 双击 `start_mac.command`。
 
    [安装说明](docs/guide.md#setup) · [Windows 启动帮助](docs/guide.md#windows-startup) · [Mac 启动帮助](docs/guide.md#if-macos-blocks-the-first-launch)
 
