@@ -2,8 +2,7 @@
 
 ![See your impact. Who cites your paper? What do they say? Which studies used your method? Which leading scholars cited your paper? Which teams at major companies or top universities cited it?](docs/intro-en.svg)
 
-> [!TIP]
-> Use this citation evidence to strengthen your grant proposal.
+> 💡 **Tip**　Use this citation evidence to strengthen your grant proposal.
 
 <a name="quick-start"></a>
 <table>
