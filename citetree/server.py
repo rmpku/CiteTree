@@ -645,6 +645,14 @@ class Handler(SimpleHTTPRequestHandler):
             self.reply({"error": msg}, 400)
 
 
+def open_homepage():
+    if sys.platform == "darwin":
+        if subprocess.run(["/usr/bin/open", URL]).returncode == 0:
+            return
+    if not webbrowser.open(URL):
+        print(f"Open {URL} in your browser.", flush=True)
+
+
 def main():
     global jobs, inventories, projects
     from http.server import ThreadingHTTPServer
@@ -655,7 +663,7 @@ def main():
         with urlopen(URL + "/models", timeout=3) as response:
             if "Codex" not in json.load(response):
                 raise
-        webbrowser.open(URL)
+        open_homepage()
         sys.exit()
     jobs = Queue(analyze, read_pdf)
     jobs.synthesize = infer
@@ -664,5 +672,5 @@ def main():
     projects = Projects(jobs)
     print(URL, flush=True)
     if "--open" in sys.argv:
-        webbrowser.open(URL)
+        open_homepage()
     server.serve_forever()

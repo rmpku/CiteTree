@@ -21,7 +21,7 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 
 ## Quick start
 
-Unzip the [download](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip) and double-click the launcher for your system. [First-time setup](docs/guide.md#setup)
+Unzip the [download](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip) and double-click the launcher for your system. Keep the window open while dependencies install. If the browser does not open, visit the [local homepage](http://127.0.0.1:18763/). [First-time setup](docs/guide.md#setup)
 
 | 🪟 Windows | 🍎 macOS |
 | :--- | :--- |

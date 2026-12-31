@@ -21,7 +21,7 @@
 
 ## 快速开始
 
-[下载并解压项目](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)，双击对应系统的启动文件。首次使用请参阅[安装说明（英文）](docs/guide.md#setup)。
+[下载并解压项目](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)，双击对应系统的启动文件。首次启动可能需要联网安装依赖，请保持窗口打开。若浏览器未自动跳转，可点击[打开本机首页](http://127.0.0.1:18763/)。[安装说明（英文）](docs/guide.md#setup)
 
 | 🪟 Windows | 🍎 macOS |
 | :--- | :--- |
