@@ -4,6 +4,5 @@
     text { fill: #66707b; font: 14px Arial, "PingFang SC", "Microsoft YaHei", sans-serif }
     @media (prefers-color-scheme: dark) { text { fill: #a3adb8 } }
   </style>
-  <text x="0" y="20">解压后，Windows 打开 CiteTree.exe，Mac 打开 CiteTree.app，Linux 运行 CiteTree。</text>
-  <text x="758" y="20" text-anchor="end" text-decoration="underline">Win/Mac 启动帮助</text>
+  <text x="0" y="20">解压后，Windows 打开 CiteTree.exe，Mac 打开 CiteTree.app，Linux 运行 CiteTree。<tspan dx="12" text-decoration="underline">Win/Mac 启动帮助</tspan></text>
 </svg>
