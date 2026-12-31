@@ -17,7 +17,7 @@ async function check() {
       p.on('console', m=>{ if (m.type()==='error') errors.push(m.text()) })
       const demo = 'https://example.test/CiteTree/demo/'
       const local = 'http://127.0.0.1:18763/'
-      let checks=0, probes=0, api=false
+      let checks=0, probes=0, api=false, manual=false
       const providers = () => ({Codex:checks>1,API:api})
       // Serve only files from the requested edition. No live tasks, searches or providers.
       await p.route('**/*', async route => {
@@ -27,12 +27,17 @@ async function check() {
         const name = decodeURIComponent(url.split('?')[0].slice((isDemo?demo:local).length)) || 'index.html'
         if (url===local+'models') return route.fulfill({json:providers()})
         if (url===local+'model-options') return route.fulfill({json:{
-          Codex:[{id:'test-cli',efforts:['medium']}], API:api?[{id:'test-api',efforts:[]}]:[]
+          version:'1.3.0',Codex:[{id:'test-cli',efforts:['medium']}], API:api?[{id:'test-api',efforts:[]}]:[]
         }})
         if (url===local+'check-runtime') {
           checks++
           const cli=checks===1?{state:'missing'}:{state:'ready',version:'1.2.3',login:'signed_in',source:'desktop'}
-          return route.fulfill({json:{cli,providers:providers()}})
+          const action = req.postDataJSON().action
+          if (action) manual = action==='choose'
+          if (manual) cli.source = 'manual'
+          if (checks===1) cli.reason = 'app_missing'
+          return route.fulfill({json:{cli,providers:providers(),system:'macOS',arch:'arm64',version:'1.3.0',
+            manual, selection:action==='choose'?'selected':action, path:'/Users/private-account'}})
         }
         if (url===local+'test-connection') {
           const payload=req.postDataJSON()
@@ -90,9 +95,23 @@ async function check() {
       assert.equal(await p.locator('input[type=file],#stage,#taskList').count(),0)
       await p.goto(demo+'#tasks')
       assert.equal(await p.locator('#taskList').count(),0)
+      await p.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{
+        writeText:async text=>{globalThis.copiedText=text}
+      }}))
       await p.goto(local)
       await p.getByText('未找到',{exact:true}).waitFor()
       assert.ok(await p.locator('#probe').isDisabled())
+      assert.equal(await p.locator('#server-version').textContent(),'CiteTree v1.3.0')
+      assert.match(await p.locator('#cli-tip').innerText(),/未找到客户端/)
+      await p.locator('#copy-check').click()
+      const copied = await p.evaluate(()=>globalThis.copiedText)
+      assert.match(copied,/Discovery app_missing/)
+      assert.doesNotMatch(copied,/private-account|test-credential|test-cli/)
+      await p.locator('#choose-app').click()
+      await p.getByText('已登录',{exact:true}).waitFor()
+      assert.match(await p.locator('#cli-state').innerText(),/手动选择/)
+      await p.locator('#auto-app').click()
+      await p.locator('#auto-app').waitFor({state:'hidden'})
       await p.locator('#rescan').click()
       await p.getByText('已登录',{exact:true}).waitFor()
       assert.match(await p.locator('#cli-state').innerText(), /客户端内置.*1\.2\.3/)
@@ -114,7 +133,7 @@ async function check() {
       assert.doesNotMatch(JSON.stringify(await p.context().storageState()), /test-credential/)
       await p.goto(local)
       await p.locator('#home .primary').click()
-      assert.equal(checks,2)
+      assert.equal(checks,4)
       await p.locator('#stage input[name=term]').waitFor()
       await p.goto(local+'#report')
       assert.equal(await p.locator('.demo-notice').count(),0)

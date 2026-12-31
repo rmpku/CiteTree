@@ -117,3 +117,4 @@ reports/
 
 !/citetree/runtime.py
 !/tests/test_runtime.py
+!/citetree/VERSION

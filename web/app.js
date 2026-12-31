@@ -81,7 +81,7 @@ function topBar(page='home') {
   const action = isReport ? button(icon('download')+t('导出报告','Export'),'exportMenu()','primary')
     : onlineDemo ? demoDownload() : button(icon('settings')+t('模型设置','Models'),'settings()')
   return `<header class="sitebar ${isReport?'reporthead':''}"><div class="wrap row">
-    <a class="brand" href="#home">${logo}CiteTree</a>
+    <a class="brand" href="#home">${logo}CiteTree${offline ? '' : `<small class="build-version">${catalog.version?'v'+esc(catalog.version):''}</small>`}</a>
     <nav>${links.map(([id,name])=>`<a href="#${id}" ${id===current?'class="active" aria-current="page"':''}>${name}</a>`).join('')}
       <button onclick="help()">${t('使用指南','Guide')}</button></nav>
     <div class="tools"><button onclick="switchLanguage()">${icon('globe')}${t('English','中文')}</button>${action}</div>

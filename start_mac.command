@@ -18,7 +18,10 @@ url=http://127.0.0.1:18763
 # A second double-click should reopen the running app without installing anything.
 if /usr/bin/curl --noproxy '*' -fs --max-time 2 "$url/" | /usr/bin/grep -q '<title>CiteTree' &&
    /usr/bin/curl --noproxy '*' -fs --max-time 2 "$url/models" | /usr/bin/grep -q '"Codex"'; then
-  print -- "CiteTree is already running at $url"
+  version=$(<citetree/VERSION)
+  /usr/bin/curl --noproxy '*' -fs --max-time 3 "$url/version/$version" >/dev/null ||
+    fail "CiteTree v$version cannot reuse the running version. Finish tasks, quit the previous CiteTree controller or source launcher, then reopen this version. Closing the browser alone is not enough."
+  print -- "CiteTree is already running at $url (v$version)"
   /usr/bin/open "$url" || fail "Open $url in your browser."
   exit 0
 fi

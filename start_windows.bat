@@ -16,6 +16,14 @@ if not exist "%SystemRoot%\System32\curl.exe" goto setup
 if errorlevel 1 goto setup
 "%SystemRoot%\System32\curl.exe" -q --noproxy "*" -fs --max-time 2 "%URL%/models" | findstr /L /C:"Codex" >nul
 if errorlevel 1 goto setup
+if not exist "citetree\VERSION" goto incomplete
+set /p "CT_VERSION="<"citetree\VERSION"
+"%SystemRoot%\System32\curl.exe" -q --noproxy "*" -fs --max-time 3 "%URL%/version/%CT_VERSION%" >nul
+if errorlevel 1 (
+    echo CiteTree v%CT_VERSION% cannot reuse the running version. Finish tasks, quit the previous CiteTree controller or source launcher, then reopen this version.
+    echo Closing the browser alone is not enough.
+    goto failed
+)
 echo CiteTree is already running. Open %URL% if the browser does not appear.
 start "" "%URL%"
 popd

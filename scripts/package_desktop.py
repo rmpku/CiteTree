@@ -2,12 +2,14 @@
 import os
 from pathlib import Path
 import platform
+import plistlib
 import shutil
 import subprocess
 import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSION = (ROOT / "citetree/VERSION").read_text(encoding="ascii").strip()
 OS = platform.system()
 ARCH = platform.machine().lower().replace("amd64", "x86_64")
 
@@ -22,6 +24,7 @@ def main():
             sys.executable, "-m", "PyInstaller", "--noconfirm", "--onedir",
             "--windowed", "--name", "CiteTree", "--distpath", str(dist),
             "--specpath", tmp, "--workpath", str(temp / "build"),
+            "--add-data", f"{ROOT / 'citetree/VERSION'}{os.pathsep}citetree",
             "--collect-all", "pypdfium2_raw",
             # python-docx resolves parts/../templates, so parts must exist on disk.
             "--collect-all", "docx",
@@ -43,6 +46,15 @@ def main():
                 raise ValueError(name)
             cmd.extend(["--add-data", f"{file}{os.pathsep}{Path(name).parent}"])
         subprocess.run([*cmd, str(ROOT / "desktop.py")], cwd=ROOT, check=True)
+        if OS == "Darwin":
+            bundle = dist / "CiteTree.app"
+            plist = bundle / "Contents/Info.plist"
+            info = plistlib.loads(plist.read_bytes())
+            info.update(CFBundleVersion=VERSION, CFBundleShortVersionString=VERSION)
+            plist.write_bytes(plistlib.dumps(info))
+            # Changing Info.plist invalidates the outer ad-hoc signature.
+            subprocess.run(["codesign", "--force", "--sign", "-", str(bundle)], check=True)
+            subprocess.run(["codesign", "--verify", "--deep", "--strict", str(bundle)], check=True)
         executable = {"Darwin": "CiteTree.app/Contents/MacOS/CiteTree",
                       "Windows": "CiteTree/CiteTree.exe", "Linux": "CiteTree/CiteTree"}[OS]
         env = dict(os.environ, CITETREE_DATA=str(temp / "test-data"), PYTHONNOUSERSITE="1")

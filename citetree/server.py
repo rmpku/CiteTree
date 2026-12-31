@@ -1,4 +1,4 @@
-import base64, io, json, os, re, subprocess, sys, tempfile, threading, webbrowser
+import base64, io, json, os, platform, re, subprocess, sys, tempfile, threading, webbrowser
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler
 from citetree.workspace import Queue, search, analysis_settings, DEFAULT_MODEL, DEFAULT_EFFORT
@@ -15,6 +15,7 @@ from docx.shared import Inches
 
 ROOT = Path(__file__).resolve().parents[1]
 URL = "http://127.0.0.1:18763"
+VERSION = Path(__file__).with_name("VERSION").read_text(encoding="ascii").strip()
 
 
 def models():
@@ -22,6 +23,25 @@ def models():
         "Codex": bool(setup.codex_path()),
         "API": bool(setup.configured_api()),
     }
+
+
+def runtime_report(action=None):
+    selection = ""
+    if action:
+        with projects.lock:
+            busy = any(q.active or q.inventory.active for q in projects.groups.values())
+        selection = "busy" if busy else setup.select_app(action)
+    cli = setup.inspect_cli()
+    machine = platform.machine().lower()
+    return dict(
+        version=VERSION,
+        system={"darwin": "macOS", "win32": "Windows", "linux": "Linux"}.get(sys.platform, "Other"),
+        arch=machine if machine in ("arm64", "aarch64", "amd64", "x86_64", "i386") else "other",
+        manual=setup.manual_selection(),
+        selection=selection,
+        cli=cli,
+        providers=dict(Codex=cli["state"] != "missing", API=bool(setup.configured_api())),
+    )
 
 
 def model_options():
@@ -609,8 +629,10 @@ class Handler(SimpleHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(content)
             return
+        if self.path in ("/version", "/version/" + VERSION):
+            return self.reply({"name": "CiteTree", "version": VERSION})
         if self.path == "/model-options":
-            return self.reply(model_options())
+            return self.reply(dict(model_options(), version=VERSION))
         if self.path == "/models":
             return self.reply(models())
         return super().do_GET()
@@ -649,7 +671,10 @@ class Handler(SimpleHTTPRequestHandler):
                 if self.headers.get_content_type() != "application/json" or n > 16384:
                     return self.send_error(400)
                 if self.path == "/check-runtime":
-                    return self.reply(dict(cli=setup.inspect_cli(), providers=models()))
+                    data = json.loads(self.rfile.read(n))
+                    if not isinstance(data, dict) or data.get("action") not in (None, "choose", "auto"):
+                        return self.send_error(400)
+                    return self.reply(runtime_report(data.get("action")))
                 return self.reply(test_connection(json.loads(self.rfile.read(n))))
             data = json.loads(self.rfile.read(n))
             jobs = projects.lookup(data.get("id"))
@@ -713,6 +738,34 @@ def open_homepage():
     print(f"Open {URL} in your browser.", flush=True)
 
 
+def check_running_version():
+    """Reuse only this release. Leave other servers and ongoing jobs untouched."""
+    try:
+        with urlopen(URL + "/version", timeout=3) as response:
+            info = json.loads(response.read(1024))
+        if not isinstance(info, dict) or info.get("name") != "CiteTree":
+            raise ValueError("Unrecognized server")
+        running = info.get("version")
+        if running == VERSION:
+            return
+        label = "v" + running if isinstance(running, str) and re.fullmatch(r"\d+\.\d+\.\d+", running) else "another version"
+    except (OSError, ValueError):
+        try:
+            with urlopen(URL + "/models", timeout=5) as response:
+                info = json.loads(response.read(4096))
+            if not isinstance(info, dict) or not {"Codex", "API"} <= info.keys():
+                raise ValueError("Unrecognized server")
+        except (OSError, ValueError):
+            sys.exit(f"Cannot start CiteTree v{VERSION}. Check whether port 18763 is in use.")
+        label = "an older or unverified version"
+    sys.exit(
+        f"CiteTree v{VERSION} cannot start while {label} is running.\n\n"
+        "Finish active tasks, then click Quit in the previous CiteTree controller "
+        "or stop the previous source launcher. Closing the browser alone does not stop it. "
+        "Open this version again afterwards."
+    )
+
+
 def create_server():
     """Return a configured server, or None if CiteTree already owns the port."""
     global jobs, inventories, projects
@@ -721,14 +774,8 @@ def create_server():
     try:
         server = ThreadingHTTPServer(("127.0.0.1", 18763), Handler)
     except OSError:
-        try:
-            with urlopen(URL + "/models", timeout=3) as response:
-                models_info = json.loads(response.read(4096))
-            if not isinstance(models_info, dict) or not {"Codex", "API"} <= models_info.keys():
-                raise ValueError("Unexpected service")
-        except (OSError, ValueError):
-            sys.exit(f"Cannot start CiteTree at {URL}. Check whether port 18763 is in use.")
-        print(f"CiteTree is already running at {URL}", flush=True)
+        check_running_version()
+        print(f"CiteTree is already running at {URL} (v{VERSION})", flush=True)
         return None
     jobs = Queue(analyze, read_pdf)
     jobs.synthesize = infer

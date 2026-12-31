@@ -21,6 +21,8 @@ async function loadModels() {
   const [available, options] = await Promise.all(['/models','/model-options'].map(url=>fetch(url).then(r=>r.json()).catch(()=>null)))
   providers = available
   if (options) catalog = options
+  const badge = $('.brand .build-version')
+  if (badge && catalog.version) badge.textContent = 'v'+catalog.version
 }
 const modelsReady = loadModels()
 
@@ -83,6 +85,22 @@ function modelFields(box, mode='settings', job=null) {
   name.onchange = ()=>{levels(level.value);persist()}
   level.onchange = persist
 }
+// Construct the clipboard text from an explicit list of non-personal values.
+function diagnostics(info) {
+  const cli = info?.cli
+  const version = v => /^\d+\.\d+\.\d+$/.test(v) ? v : 'unknown'
+  const code = value => /^[a-zA-Z0-9_]{1,24}$/.test(value || '') ? value : 'unknown'
+  return [
+    'CiteTree '+version(info?.version),
+    'OS '+code(info?.system)+' '+code(info?.arch),
+    'CLI '+version(cli?.version)+' / '+code(cli?.state),
+    'Source '+(info?.manual ? 'manual' : cli?.source==='desktop' ? 'desktop' : cli?.state==='missing' ? 'none' : 'auto'),
+    'Login '+code(cli?.login),
+    'Discovery '+code(cli?.reason || (cli?.state==='ready' ? 'ok' : cli?.state)),
+    'Selection '+code(info?.selection || 'none')
+  ].join('\n')
+}
+
 async function settings(first = false) {
   await modelsReady
   if (first && (dlg.open || !$('#home'))) return
@@ -90,7 +108,7 @@ async function settings(first = false) {
   const title = first ? t('首次使用 · 运行环境检测','Welcome · System check') : t('模型设置','Model settings')
   modal(title, `<div class="setup">
     <div class="setup-card">
-      <div><strong>${t('本地服务','Local server')}</strong><span data-ok="true">${t('已启动','Running')}</span></div>
+      <div><strong>${t('本地服务','Local server')}</strong><span data-ok="true" id="server-version">${t('已启动','Running')}</span></div>
       <div><strong>Codex CLI</strong><span id="cli-state"></span></div>
       <div><strong>${t('Codex 登录','Codex sign-in')}</strong><span id="login-state"></span></div>
       <div><strong>${t('兼容 API','Compatible API')}</strong><span id="api-state"></span></div>
@@ -98,6 +116,12 @@ async function settings(first = false) {
     <div class="setup-links"><a class="link" href="https://developers.openai.com/codex/cli/" target="_blank" rel="noopener noreferrer">${t('安装与登录指南','Installation and sign-in')} ↗</a>
     ${first ? `<button class="link" id="setup-lang">${t('English','中文')}</button>` : ''}
     <button class="link" id="rescan">${t('重新检测','Check again')}</button></div>
+    <div class="setup-tools">
+      <button class="link" id="choose-app" hidden>${t('选择 Codex 客户端…','Choose Codex app…')}</button>
+      <button class="link" id="auto-app" hidden>${t('恢复自动检测','Use automatic detection')}</button>
+      <button class="link" id="copy-check" title="${t('只复制版本、系统与检测状态','Only versions, system and check status')}"></button>
+    </div>
+    <textarea id="manual-copy" readonly hidden aria-label="${t('诊断结果','Diagnostics')}"></textarea>
     <p class="small" id="cli-tip" role="status"></p>
     <div class="model-choice"></div>
     <div id="api-form" hidden>
@@ -134,7 +158,7 @@ async function settings(first = false) {
   function lock(value) {
     busy = value
     if (first) el('#setup-lang').disabled = value
-    scan.disabled = save.disabled = probe.disabled = value
+    scan.disabled = save.disabled = probe.disabled = choose.disabled = reset.disabled = copy.disabled = value
     for (const field of panel.querySelectorAll('select,input')) {
       if (value) {
         field.dataset.locked = String(field.disabled)
@@ -154,31 +178,71 @@ async function settings(first = false) {
   }
   box.onchange = update
   form.oninput = update
-  scan.onclick = async () => {
+  const choose = el('#choose-app'), reset = el('#auto-app'), copy = el('#copy-check')
+  const copyLabel = t('复制诊断结果','Copy diagnostics')
+  let diagnosticText = ''
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(diagnosticText)
+      copy.textContent = t('已复制','Copied')
+      setTimeout(()=>{copy.textContent = copyLabel}, 1800)
+    } catch {
+      const area = el('#manual-copy')
+      area.hidden = false
+      area.value = diagnosticText
+      area.select()
+      copy.textContent = t('请手动复制','Copy selected text')
+    }
+  }
+  choose.onclick = () => check('choose')
+  reset.onclick = () => check('auto')
+  scan.onclick = () => check()
+  async function check(action) {
     const choice = modelSelection(box)
     lock(true)
-    show(el('#cli-state'), t('检测中…','Checking…'))
+    copy.textContent = copyLabel
+    el('#manual-copy').hidden = true
+    show(el('#cli-state'), action==='choose' ? t('请在系统窗口选择应用','Choose an app in the system dialog') : t('检测中…','Checking…'))
     show(connection,t('连接未测试','Connection not tested'))
     for(const id of ['#login-state','#api-state','#cli-tip']) show(el(id),'')
-    const [info] = await Promise.all([post('check-runtime',{}).catch(()=>null),loadModels()])
+    const [info] = await Promise.all([post('check-runtime',{action}).catch(()=>null),loadModels()])
     if (!panel.isConnected || !dlg.open) return
     cli = info?.cli
     if (info) providers = info.providers
+    choose.hidden = info?.system !== 'macOS'
+    reset.hidden = !info?.manual
+    el('#server-version').textContent = info?.version ? 'CiteTree v'+info.version : t('版本未知','Unknown version')
     const state = {
-      ready: t('已检测','Detected'), missing:t('未找到','Not found'),
+      ready:t('已检测','Detected'), missing:t('未找到','Not found'),
       incompatible:t('请更新版本','Update required'), timeout:t('检测超时','Timed out')
     }
     const login = {signed_in:t('已登录','Signed in'),signed_out:t('未登录','Signed out')}
-    const source = cli?.source === 'desktop' ? t('客户端内置','Bundled with app') : ''
-    show(el('#cli-state'), [source, state[cli?.state] || t('检测失败','Check failed'),cli?.version].filter(Boolean).join(' · '),cli?.state==='ready')
+    const source = {desktop:t('客户端内置','Bundled with app'), manual:t('手动选择','Selected app')}
+    const reasons = {
+      app_missing:t('未找到客户端。请选择 Codex.app 或 ChatGPT.app，或安装独立 CLI。','No app found. Choose Codex.app or ChatGPT.app, or install the standalone CLI.'),
+      cli_missing:t('应用内未找到受支持的 CLI。请更新客户端，或安装独立 CLI。','No supported CLI found in this app. Update it or install a standalone CLI.'),
+      access:t('无法读取或执行内置 CLI。请检查应用的安装位置和权限。','Cannot read or run the bundled CLI. Check the installation location and permissions.'),
+      unverified:t('内置 CLI 未通过 OpenAI 签名校验，已阻止运行。请从官方渠道重新安装。','The bundled CLI failed OpenAI signature verification. Reinstall from the official source.'),
+      signature_error:t('无法执行签名校验，请检查系统权限。','Could not verify the signature. Check system permissions.'),
+      signature_timeout:t('签名校验超时，请重新检测。','Signature verification timed out. Check again.'),
+      busy:t('请等待正在运行的任务或选择操作结束。','Wait for active tasks or the current selection to finish.'),
+      picker_error:t('应用选择窗口未能完成操作，请重试。','The app picker did not complete. Try again.'),
+      cancelled:t('已取消选择，保留原设置。','Selection cancelled. Current settings retained.'),
+      selected:t('本次运行使用所选应用，退出本地服务后恢复自动检测。','Using this app until the local service exits.'),
+      auto:t('已恢复自动检测。','Automatic detection restored.')
+    }
+    const reason = cli?.reason
+    show(el('#cli-state'), [source[cli?.source], state[cli?.state] || t('检测失败','Check failed'),cli?.version].filter(Boolean).join(' · '),cli?.state==='ready')
     show(el('#login-state'), login[cli?.login] || t('未确认','Unknown'), login[cli?.login] ? cli.login==='signed_in' : null)
     show(el('#api-state'), providers?.API?t('已配置','Configured'):t('未配置','Not configured'),providers?.API || null)
-    el('#cli-tip').textContent = !info ? t('无法读取检测结果。请退出旧版本并重新启动 CiteTree。','Could not run checks. Quit any older version and restart CiteTree.')
-      : cli?.state === 'missing' && /Mac/.test(navigator.platform)
-      ? t('未找到可用的 CLI。请将最新版 Codex 客户端放入「应用程序」，打开并登录后重新检测。仍未找到时，可按指南单独安装 Codex CLI。','Move the latest Codex app to Applications, open it, sign in and check again. If the CLI is still missing, follow the guide to install Codex CLI separately.')
-      : cli?.state !== 'ready'
-      ? t('请安装或更新 Codex 客户端或 CLI，登录后重新检测。也可在下方选择兼容 API。','Install or update the Codex app or CLI, sign in and check again, or select a compatible API below.')
-      : cli.login !== 'signed_in' ? t('已找到 CLI，但未确认 CLI 登录状态。请按指南登录 Codex CLI 后重新检测。','CLI detected. Sign-in could not be confirmed. Follow the guide to sign in to the CLI and check again.') : ''
+    const tip = !info?.version ? t('无法确认本地服务版本。请退出旧版 CiteTree 后重新启动。','Could not verify the server version. Quit any older version and reopen CiteTree.')
+      : reasons[reason] || (cli?.state !== 'ready'
+        ? t('请安装或更新 Codex CLI，再重新检测。也可使用兼容 API。','Install or update Codex CLI and check again, or use a compatible API.')
+        : cli.login !== 'signed_in' ? t('已找到 CLI，但未确认登录。请按指南登录 CLI 后重新检测。','The CLI was found. Sign in to the CLI and check again.') : '')
+    const actionTip = reasons[info?.selection]
+    el('#cli-tip').textContent = actionTip && !['selected','auto'].includes(info.selection)
+      ? actionTip : [actionTip,tip].filter(Boolean).join(' ')
+    diagnosticText = diagnostics(info)
     lock(false)
     fields(choice)
   }

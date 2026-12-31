@@ -41,6 +41,7 @@ def verify(app):
         with urlopen(app.URL + path, timeout=10) as response:
             if marker not in response.read():
                 raise RuntimeError(path)
+    app.check_running_version()
     check = Request(
         app.URL + "/check-runtime", b"{}", {"Origin": app.URL, "Content-Type": "application/json"}
     )
@@ -62,6 +63,7 @@ def main():
     root.title("CiteTree")
     try:
         from citetree import server as app
+        root.title("CiteTree v" + app.VERSION)
         host = app.create_server()
         if host is None:
             if test:
@@ -81,7 +83,7 @@ def main():
 
             pane = ttk.Frame(root, padding=24)
             pane.pack(fill="both", expand=True)
-            ttk.Label(pane, text="CiteTree", font=("Helvetica", 23, "bold")).pack(anchor="w")
+            ttk.Label(pane, text="CiteTree v" + app.VERSION, font=("Helvetica", 23, "bold")).pack(anchor="w")
             ttk.Label(pane, text="Local analysis  ·  " + app.URL).pack(anchor="w", pady=(6,16))
             ttk.Button(pane, text="Open CiteTree", command=app.open_homepage).pack(fill="x")
             ttk.Button(pane, text="Check releases", command=lambda: webbrowser.open(RELEASES)).pack(fill="x", pady=6)

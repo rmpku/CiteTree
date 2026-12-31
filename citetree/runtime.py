@@ -61,31 +61,106 @@ def _signed_cli(path, identity):
     return result.returncode == 0
 
 
-def _mac_cli(home):
-    # An app name alone is not authorization to execute a binary.
+# A manually selected app is used only by this server process.
+_selected_app = None
+_picker_lock = threading.Lock()
+_PICK_APP = (
+    'choose file of type {"com.apple.application-bundle"} '
+    'with prompt "Choose Codex.app or ChatGPT.app" default location (path to applications folder)\n'
+    "return POSIX path of result"
+)
+
+
+def _mac_cli(home, details=None, selected=None):
+    """Check known CLI layouts, never the app's GUI or an arbitrary executable."""
+    reasons = [
+        "app_missing",
+        "cli_missing",
+        "access",
+        "signature_error",
+        "signature_timeout",
+        "unverified",
+    ]
+    failures = {"app_missing"}
+    apps = [selected] if selected else _mac_apps(home)
     with _mac_lock:
         seen = set()
-        for app in _mac_apps(home):
+        for app in apps:
             if app in seen:
                 continue
             seen.add(app)
-            for layout in _MAC_LAYOUTS:
-                candidate = app / "Contents/Resources" / layout
-                try:
-                    if not candidate.is_file() or not os.access(candidate, os.X_OK):
+            try:
+                if not app.is_dir():
+                    continue
+                failures.add("cli_missing")
+                resources = app / "Contents/Resources"
+                for layout in _MAC_LAYOUTS:
+                    candidate = resources / layout
+                    if not candidate.is_file():
+                        continue
+                    if not os.access(candidate, os.X_OK):
+                        failures.add("access")
                         continue
                     st = candidate.stat()
                     identity = (st.st_dev, st.st_ino, st.st_ctime_ns, st.st_size)
-                    if _signed_cli(candidate, identity):
-                        return str(candidate)
-                except (OSError, subprocess.TimeoutExpired):
-                    continue
+                    try:
+                        if _signed_cli(candidate, identity):
+                            return str(candidate)
+                        failures.add("unverified")
+                    except subprocess.TimeoutExpired:
+                        failures.add("signature_timeout")
+                    except OSError:
+                        failures.add("signature_error")
+            except OSError:
+                failures.add("access")
+    if details is not None:
+        details["reason"] = max(failures, key=reasons.index)
     return None
 
 
-def codex_path():
+def manual_selection():
+    return _selected_app is not None
+
+
+def select_app(action):
+    """Receive the path only from the system picker, never from an HTTP parameter."""
+    global _selected_app
+    if sys.platform != "darwin" or action not in ("choose", "auto"):
+        return "unsupported"
+    if not _picker_lock.acquire(blocking=False):
+        return "busy"
+    try:
+        if action == "auto":
+            _selected_app = None
+            return "auto"
+        choice = subprocess.run(
+            ["/usr/bin/osascript", "-e", _PICK_APP],
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        if choice.returncode:
+            return "cancelled" if "-128" in choice.stderr else "picker_error"
+        app = Path(choice.stdout.rstrip("\n"))
+        if not app.is_absolute() or app.suffix.lower() != ".app":
+            return "cli_missing"
+        details = {}
+        if not _mac_cli(Path.home(), details, app):
+            return details["reason"]
+        _selected_app = app
+        return "selected"
+    except (OSError, subprocess.TimeoutExpired):
+        return "picker_error"
+    finally:
+        _picker_lock.release()
+
+
+def codex_path(details=None):
     # Never search the working directory implicitly (including on Windows).
     home = Path.home()
+    selected = _selected_app
+    if sys.platform == "darwin" and selected:
+        return _mac_cli(home, details, selected)
     roots = [Path(p) for p in os.get_exec_path() if os.path.isabs(p)]
     roots.extend([home / ".local/bin", home / ".npm-global/bin", home / ".volta/bin"])
     if os.name == "nt":
@@ -102,7 +177,7 @@ def codex_path():
             path = folder / name
             if path.is_file() and os.access(path, os.X_OK):
                 return str(path)
-    return _mac_cli(home) if sys.platform == "darwin" else None
+    return _mac_cli(home, details) if sys.platform == "darwin" else None
 
 
 def cli_options(executable):
@@ -114,11 +189,13 @@ def cli_options(executable):
 
 def inspect_cli():
     """Only inspect local metadata. Never expose command output or account details."""
-    exe = codex_path()
     status = dict(state="missing", version="", login="unknown")
+    exe = codex_path(status)
     if not exe:
         return status
-    if sys.platform == "darwin" and ".app/Contents/Resources/" in exe:
+    if sys.platform == "darwin" and _selected_app:
+        status["source"] = "manual"
+    elif sys.platform == "darwin" and ".app/Contents/Resources/" in exe:
         status["source"] = "desktop"
     status["state"] = "error"
     try:
@@ -148,7 +225,10 @@ def inspect_cli():
                 status["state"] = "incompatible"
                 return status
             status["state"] = "ready"
-            login = check("login", "status")
+            try:
+                login = check("login", "status")
+            except (subprocess.TimeoutExpired, OSError):
+                return status
             if login.returncode == 0:
                 status["login"] = "signed_in"
             elif "not logged in" in (login.stdout + login.stderr).lower():

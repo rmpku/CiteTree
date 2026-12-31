@@ -1,6 +1,7 @@
 """No network, user credentials or installed CLIs are required for these checks."""
 
 import json
+from io import BytesIO
 import os
 from pathlib import Path
 import subprocess
@@ -9,6 +10,87 @@ import unittest
 from unittest.mock import patch
 
 from citetree import runtime, server
+
+
+class LauncherVersionTests(unittest.TestCase):
+    @patch("http.server.ThreadingHTTPServer", side_effect=OSError())
+    @patch("citetree.server.urlopen")
+    def test_only_matching_version_is_reused(self, request, _):
+        def response(version):
+            return BytesIO(json.dumps(dict(name="CiteTree", version=version)).encode())
+
+        request.side_effect = [response(server.VERSION)]
+        self.assertIsNone(server.create_server())
+        request.side_effect = [response("0.1.2")]
+        with self.assertRaisesRegex(SystemExit, "0.1.2"):
+            server.create_server()
+        request.side_effect = [OSError(), BytesIO(b'{"Codex":false,"API":false}')]
+        with self.assertRaisesRegex(SystemExit, "previous CiteTree"):
+            server.create_server()
+        request.side_effect = [OSError(), BytesIO(b'{"unknown":true}')]
+        with self.assertRaisesRegex(SystemExit, "18763"):
+            server.create_server()
+
+
+class MacSelectionTests(unittest.TestCase):
+    def test_diagnostic_reasons_and_privacy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp, "Private Folder/Codex.app")
+
+            def diagnostic():
+                details = {}
+                self.assertIsNone(runtime._mac_cli(Path(tmp), details, app))
+                self.assertNotIn(tmp, json.dumps(details))
+                return details["reason"]
+
+            self.assertEqual(diagnostic(), "app_missing")
+            app.mkdir(parents=True)
+            self.assertEqual(diagnostic(), "cli_missing")
+            exe = app / "Contents/Resources/codex"
+            exe.parent.mkdir(parents=True)
+            exe.touch(mode=0o700)
+            with patch("os.access", return_value=False):
+                self.assertEqual(diagnostic(), "access")
+            with patch.object(runtime, "_signed_cli", return_value=False):
+                self.assertEqual(diagnostic(), "unverified")
+            with patch.object(runtime, "_signed_cli", side_effect=subprocess.TimeoutExpired([], 1)):
+                self.assertEqual(diagnostic(), "signature_timeout")
+
+    @patch.object(runtime.sys, "platform", "darwin")
+    @patch.object(runtime, "_selected_app", None)
+    @patch("subprocess.run")
+    def test_picker_precedence_reset_and_rejections(self, run):
+        with tempfile.TemporaryDirectory() as tmp:
+            app = Path(tmp, "Renamed App.app")
+            cli = app / "Contents/Resources/codex"
+            cli.parent.mkdir(parents=True)
+            cli.touch(mode=0o700)
+            run.return_value = subprocess.CompletedProcess([], 0, str(app) + "\n", "")
+            with patch.object(runtime, "_signed_cli", return_value=False):
+                self.assertEqual(runtime.select_app("choose"), "unverified")
+                self.assertFalse(runtime.manual_selection())
+            with patch.object(runtime, "_signed_cli", return_value=True):
+                self.assertEqual(runtime.select_app("choose"), "selected")
+                self.assertEqual(runtime.codex_path(), str(cli))
+                self.assertTrue(runtime.manual_selection())
+                run.return_value = subprocess.CompletedProcess([], 1, "", "Cancelled (-128)")
+                self.assertEqual(runtime.select_app("choose"), "cancelled")
+                self.assertEqual(runtime.codex_path(), str(cli))
+                self.assertEqual(runtime.select_app("auto"), "auto")
+                self.assertFalse(runtime.manual_selection())
+
+    def test_no_path_or_login_output_returned(self):
+        with patch.object(
+            runtime, "inspect_cli", return_value=dict(state="missing", reason="app_missing")
+        ), patch.object(
+            runtime,
+            "configured_api",
+            return_value=runtime.Api("https://private.invalid", "private-key", "private-model"),
+        ):
+            info = server.runtime_report()
+            self.assertNotIn("private", json.dumps(info))
+            self.assertEqual(info["version"], server.VERSION)
+            self.assertEqual(info["providers"], {"Codex": False, "API": True})
 
 
 class RuntimeTests(unittest.TestCase):

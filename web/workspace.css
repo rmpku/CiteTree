@@ -1233,3 +1233,9 @@ dialog.wide.report-dialog {width:min(96%,1220px);max-height:94vh}
   .setup-card {padding:4px 10px}
   .setup-actions,.setup-links {flex-wrap:wrap}
 }
+.brand .build-version {font:500 12px/1.4 system-ui;color:var(--muted);letter-spacing:0}
+.setup-tools {display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;font-size:14px}
+.setup-tools [hidden],.setup [hidden] {display:none}
+.setup-tools #copy-check {margin-left:auto}
+.setup #manual-copy {min-height:142px;font:13px/1.4 monospace}
+@media(max-width:960px){.brand .build-version{display:none}}

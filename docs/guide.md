@@ -20,7 +20,7 @@ Choose a [release bundle](https://github.com/rmpku/CiteTree/releases/latest) mat
 | macOS on Apple silicon (arm64) or Intel (x86_64) | `CiteTree.app` from the matching ZIP |
 | Linux x86_64 with a graphical desktop | Extract the tar.gz and launch `CiteTree/CiteTree`. Built on Ubuntu 22.04. |
 
-The controller opens the local workspace in your default browser. Use **Open CiteTree** to return to it. If a local service is already running, the launcher reuses it. Stop active tasks before quitting. Codex CLI and API credentials are separate and optional.
+The controller opens the local workspace in your default browser. Use **Open CiteTree** to return to it. The controller and **Models** display the running version. If another version is running, finish its tasks and click **Quit** in the old controller or stop its source launcher. Closing the browser alone leaves the service running. Reopen the new version after quitting. The launcher can reuse a service of the same version. Stop active tasks before quitting. Codex CLI and API credentials are separate and optional.
 
 Use **Check releases** to see new versions. Quit the old app and extract a new copy to update. No automatic replacement or background update checks occur. Keep your projects outside the app folder. Desktop previews are not Apple-notarized or signed by a Windows publisher. Compare the SHA-256 digest with the release checksums before opening a download.
 
@@ -65,7 +65,16 @@ This option appears for about an hour after a blocked attempt. If it disappears,
 
 The local homepage shows a setup check once per browser profile. **Set up later** skips it. Reopen **Models** and select **Check again** after installing or signing in to [Codex CLI](https://developers.openai.com/codex/cli/). If a new installation changes the search path, quit and reopen CiteTree. The local checks inspect CLI availability, version, required options and sign-in status without running an inference.
 
-On macOS, CiteTree checks standalone installations first. If none is found, it looks inside Codex.app and ChatGPT.app in Applications and asks macOS for the registered Codex app. It checks the bundled CLI’s OpenAI signature before running it. **Bundled with app** identifies this source. If no CLI is found, move the updated app into Applications, open it and sign in, then select **Check again**. If necessary, install the standalone CLI using the guide above. A desktop login may not be available to the CLI. CiteTree checks the CLI’s own sign-in status.
+On macOS, CiteTree checks standalone installations first, then looks inside Codex.app and ChatGPT.app in Applications and checks the registered Codex app. **Bundled with app** identifies a detected client. Signing in to the desktop app may not sign in the CLI.
+
+### If Codex is missing on Mac
+
+1. Check the version in **Models**. If it differs from the download, quit the previous controller and open the new copy.
+2. Select **Choose Codex app…** and select **Codex.app** or **ChatGPT.app** in the Mac file picker. CiteTree verifies the OpenAI signature on the bundled CLI before running it. A failed selection leaves the previous configuration unchanged. The selection applies to this local service until you choose **Use automatic detection** or quit.
+3. If the app has no supported CLI, update the app or install [Codex CLI](https://developers.openai.com/codex/cli/) separately. If verification fails, reinstall from the official source. For a sign-in warning, sign in to the CLI and choose **Check again**.
+4. **Copy diagnostics** copies the app and CLI versions, platform, detection source and status codes. It omits personal paths, account details, credentials and papers. You decide whether to share the text.
+
+### Optional connection test
 
 **Test connection** sends a fixed JSON request through the selected model. It sends no papers and may use credits. Signing in alone does not guarantee model access. Changing any selection resets the test status.
 
