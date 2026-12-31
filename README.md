@@ -11,9 +11,11 @@
 </td>
 <td width="885" valign="middle">
 <ol>
-<li><p><strong>在线体验</strong>　<a href="https://rmpku.github.io/CiteTree/demo/#report">打开示例报告</a>，用虚拟数据了解报告内容。</p></li>
+<li><p><strong>在线体验</strong>　<a href="https://rmpku.github.io/CiteTree/demo/#report">打开示例报告</a>，用虚拟数据了解报告内容。<br>
+<img src="docs/quick-divider.svg" width="100%" height="12" alt=""></p></li>
 <li><p><strong>桌面版</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip">Windows x64</a> · Mac (<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip">Apple 芯片</a> / <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip">Intel</a>) · <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz">Linux x64</a><br>
-解压后，Windows 打开 <code>CiteTree.exe</code>，Mac 打开 <code>CiteTree.app</code>，Linux 运行 <code>CiteTree</code>。 <a href="docs/guide.md#winmac-startup">Win/Mac 启动帮助</a></p></li>
+<a href="docs/guide.md#winmac-startup"><img src="docs/quick-launch-zh.svg" width="100%" alt="解压后，Windows 打开 CiteTree.exe，Mac 打开 CiteTree.app，Linux 运行 CiteTree。 Win/Mac 启动帮助"></a><br>
+<img src="docs/quick-divider.svg" width="100%" height="12" alt=""></p></li>
 <li><p><strong>源码版</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip">下载 CiteTree.zip</a>（<a href="AGENT-START.md">让你的大模型解析并打开</a>）</p></li>
 </ol>
 </td>

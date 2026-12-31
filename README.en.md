@@ -11,9 +11,11 @@
 </td>
 <td width="885" valign="middle">
 <ol>
-<li><p><strong>Online demo</strong>　<a href="https://rmpku.github.io/CiteTree/demo/?lang=en#report">Explore the sample report</a> with fictional data.</p></li>
+<li><p><strong>Online demo</strong>　<a href="https://rmpku.github.io/CiteTree/demo/?lang=en#report">Explore the sample report</a> with fictional data.<br>
+<img src="docs/quick-divider.svg" width="100%" height="12" alt=""></p></li>
 <li><p><strong>Desktop app</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip">Windows x64</a> · Mac (<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip">Apple silicon</a> / <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip">Intel</a>) · <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz">Linux x64</a><br>
-Extract the archive. Open <code>CiteTree.exe</code> on Windows or <code>CiteTree.app</code> on Mac. Run <code>CiteTree</code> on Linux. <a href="docs/guide.md#winmac-startup">Win/Mac startup help</a></p></li>
+<a href="docs/guide.md#winmac-startup"><img src="docs/quick-launch-en.svg" width="100%" alt="After extraction, open CiteTree.exe on Windows, CiteTree.app on Mac, or CiteTree on Linux. Win/Mac startup help"></a><br>
+<img src="docs/quick-divider.svg" width="100%" height="12" alt=""></p></li>
 <li><p><strong>Source edition</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip">Download CiteTree.zip</a> (<a href="AGENT-START.md">let your AI assistant inspect and launch it</a>)</p></li>
 </ol>
 </td>

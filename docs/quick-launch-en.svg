@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="28" viewBox="0 0 760 28">
+  <title>After extraction, open CiteTree.exe on Windows, CiteTree.app on Mac, or CiteTree on Linux. Win/Mac startup help</title>
+  <style>
+    text { fill: #66707b; font: 14px Arial, "PingFang SC", "Microsoft YaHei", sans-serif }
+    @media (prefers-color-scheme: dark) { text { fill: #a3adb8 } }
+  </style>
+  <text x="0" y="20">After extraction, open CiteTree.exe on Windows, CiteTree.app on Mac, or CiteTree on Linux.</text>
+  <text x="758" y="20" text-anchor="end" text-decoration="underline">Win/Mac startup help</text>
+</svg>
