@@ -17,7 +17,7 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 ![ImageSentinel report showing the highlighted citation alongside the original passage on page 3](docs/citation-evidence.png)
 
 > [!TIP]
-> **Writing a grant proposal?** Use a verified excerpt and its page number to illustrate how other researchers discuss your work. When a sentence cites several papers, check which claim applies to yours before quoting it.
+> **Writing a grant proposal?** Use a verified excerpt and its page number to illustrate how other researchers discuss your work.
 
 ## Quick start
 
