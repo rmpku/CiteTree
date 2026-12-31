@@ -22,10 +22,10 @@
   "@type": "SoftwareApplication",
   "name": "CiteTree",
   "applicationCategory": "EducationalApplication",
-  "operatingSystem": "Windows, macOS",
+  "operatingSystem": "Windows, macOS, Linux",
   "description": "用 CiteTree 分析论文他引，查看引用你的学者、机构和企业，定位 PDF 原文与页码。支持 DOI、论文题名和 Google 学术主页检索，可导出报告辅助撰写基金申请书。",
   "url": "https://rmpku.github.io/CiteTree/",
-  "downloadUrl": "https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip",
+  "downloadUrl": "https://github.com/rmpku/CiteTree/releases/latest",
   "sameAs": "https://github.com/rmpku/CiteTree",
   "image": "https://rmpku.github.io/CiteTree/report-preview.png",
   "inLanguage": [
@@ -44,9 +44,9 @@
 <div><div class="kicker">CiteTree　/　论文引用分析</div>
 <h1>谁引用了你的论文？<span>他们怎么说？</span></h1>
 <p>区分自引与他引，看看哪些学者、大学和企业引用了你的研究。沿着报告中的高亮引文，回到论文原页核对上下文。</p>
-<div class="actions"><a class="download" href="demo/">在线体验 →</a><a class="local-download" href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>下载 CiteTree</a>
+<div class="actions"><a class="download" href="demo/">在线体验 →</a><a class="local-download" href="#start"><svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" aria-hidden="true"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>下载 CiteTree</a>
 </div>
-<small>在线体验无需安装 · 本地分析支持 Windows 和 macOS</small></div>
+<small>在线体验无需安装 · 本地分析支持 Windows、macOS 和 Linux</small></div>
 <img class="art" src="canopy.svg" alt="" width="640" style="height:auto">
 </div></header>
 <main>
@@ -60,8 +60,11 @@
 <p><a href="demo/#report">打开交互式示例报告 →</a></p></section>
 <section id="start" class="steps"><div class="wrap"><div class="kicker">快速开始</div>
 <h2>做一份论文他引分析报告</h2>
-<ol><li><h3>下载并解压</h3><p>Windows 双击 <code>start_windows.bat</code>，macOS 双击 <code>start_mac.command</code>。首次启动需要联网准备环境。</p></li><li><h3>选择代表作</h3><p>输入题名、DOI 或 Google 学术个人主页链接，核对论文和作者。只要引用清单时，取消勾选「他引分析」。</p></li><li><h3>回查原文，导出报告</h3><p>用本机 Codex CLI 或兼容 API 分析引文。在「任务与报告」核对原句和页码，再导出 Word、HTML 或打印为 PDF。</p></li></ol>
-<div class="actions"><a href="https://github.com/rmpku/CiteTree#快速开始">首次启动说明 ↗</a><a href="https://github.com/rmpku/CiteTree/blob/main/docs/guide.md">使用指南（英文） ↗</a></div>
+<h3>桌面预览版 · 内置运行环境</h3>
+<div class="actions platforms"><a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip">Windows x64 ↓</a><a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip">Mac · Apple 芯片 ↓</a><a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip">Mac · Intel ↓</a><a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz">Linux x64 ↓</a></div>
+<p class="signing">桌面包暂未经过 Apple 公证或 Windows 发布者签名。通过 Check releases 查看更新，退出旧版后解压新包。</p>
+<ol><li><h3>下载并解压</h3><p>按系统下载桌面包，解压后打开 CiteTree，保持控制窗口运行。完整版会在浏览器中打开。</p></li><li><h3>选择代表作</h3><p>输入题名、DOI 或 Google 学术个人主页链接，核对论文和作者。只要引用清单时，取消勾选「他引分析」。</p></li><li><h3>回查原文，导出报告</h3><p>用本机 Codex CLI 或兼容 API 分析引文。在「任务与报告」核对原句和页码，再导出 Word、HTML 或打印为 PDF。</p></li></ol>
+<div class="actions"><a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip">下载源码版 ↓</a><a href="https://github.com/rmpku/CiteTree#快速开始">首次启动说明 ↗</a><a href="https://github.com/rmpku/CiteTree/blob/main/docs/guide.md">使用指南（英文） ↗</a></div>
 </div></section>
 <section class="wrap"><h2>常见问题</h2>
 <details><summary>为什么他引数量和 Google 学术不同？</summary><p>Google 学术主页可用来选择代表作。CiteTree 自动检索的是 OpenAlex 中与所选版本匹配的施引论文。数据库覆盖范围、版本归并和自引识别都会影响统计结果。</p></details><details><summary>每篇论文都能看到引用原文吗？</summary><p>需要有可读取的全文。没有全文的记录仍保留在清单中，你可以补充有权使用的 PDF。姓名相近或身份信息冲突时，请人工核实作者。</p></details><details><summary>论文内容会发送到哪里？</summary><p>项目和报告默认保存在本机。检索时会向学术服务发送查询信息；启用他引分析时，相关论文文本会发送给所选模型。只生成清单不调用模型。</p></details>

@@ -33,7 +33,7 @@ async function check() {
       await p.goto(demo)
       await p.locator('#home').waitFor()
       assert.equal(await p.locator('html').getAttribute('lang'),'zh-CN')
-      assert.equal(await p.locator('.demo-download').first().getAttribute('href'),'https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip')
+      assert.equal(await p.locator('.demo-download').first().getAttribute('href'),'https://github.com/rmpku/CiteTree/releases/latest')
       await p.locator('nav button').click()
       await p.locator('dialog .guide-start button').click()
       await p.locator('#case').waitFor()

@@ -1,5 +1,5 @@
 // Entry point for the static edition. No task, API, or local model modules.
-const releaseURL = 'https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip'
+const releaseURL = 'https://github.com/rmpku/CiteTree/releases/latest'
 function demoDownload() {
   return `<a class="primary demo-download" href="${releaseURL}">${icon('download',16)}${t('下载完整版','Download')}</a>`
 }

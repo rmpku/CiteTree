@@ -10,6 +10,22 @@ For real papers, use the local edition. Both editions use the same report compon
 
 ## Setup
 
+### Desktop preview
+
+Choose a [release bundle](https://github.com/rmpku/CiteTree/releases/latest) matching your operating system and CPU. The runtime and dependencies are included. Extract the **entire** archive before opening it.
+
+| Platform | File to open |
+| --- | --- |
+| Windows x64 | `CiteTree/CiteTree.exe` |
+| macOS on Apple silicon (arm64) or Intel (x86_64) | `CiteTree.app` from the matching ZIP |
+| Linux x86_64 with a graphical desktop | Extract the tar.gz and launch `CiteTree/CiteTree`. Built on Ubuntu 22.04. |
+
+The controller opens the local workspace in your default browser. Use **Open CiteTree** to return to it. If a local service is already running, the launcher reuses it. Stop active tasks before quitting. Codex CLI and API credentials are separate and optional.
+
+Use **Check releases** to see new versions. Quit the old app and extract a new copy to update. No automatic replacement or background update checks occur. Keep your projects outside the app folder. Desktop previews are not Apple-notarized or signed by a Windows publisher. Compare the SHA-256 digest with the release checksums before opening a download.
+
+### Source bundle
+
 [Download the project](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract the entire archive, and open the folder containing `server.py`.
 
 - **Windows** — Double-click **start_windows.bat**. The first launch creates a private environment in the project folder and downloads the required packages. If the launcher cannot find a runtime, install [Python for Windows](https://www.python.org/downloads/windows/) (3.12 recommended) and reopen **start_windows.bat**.
@@ -23,8 +39,8 @@ Chinese is the default. Select **English** in the top right. The browser remembe
 
 ### Windows startup
 
-1. Choose **Extract All** in File Explorer. Open the extracted folder, then double-click **start_windows.bat**. Keep the window open during setup.
-2. If Microsoft Defender SmartScreen says **Windows protected your PC**, choose **More info**. Check that the file is `start_windows.bat` from the [CiteTree repository](https://github.com/rmpku/CiteTree). Select **Run anyway** only if that option is available and you trust the download.
+1. Choose **Extract All** in File Explorer. Open **CiteTree.exe** for the desktop bundle or **start_windows.bat** for the source bundle. Keep the window open during setup.
+2. If Microsoft Defender SmartScreen says **Windows protected your PC**, choose **More info**. Check that the file is `CiteTree.exe` or `start_windows.bat` from the [CiteTree repository](https://github.com/rmpku/CiteTree). Select **Run anyway** only if that option is available and you trust the download.
 3. If Windows reports malware, Smart App Control blocks execution, or an administrator restricts the file, stop. Do not disable security protections. For a managed device, contact your administrator. See [Microsoft's SmartScreen guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/publish-first-app) and [Smart App Control FAQ](https://support.microsoft.com/en-gb/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions).
 
 | Symptom | What to do |
@@ -39,9 +55,9 @@ Chinese is the default. Select **English** in the top right. The browser remembe
 
 If macOS cannot verify the developer, continue only if you trust the source of the download. If macOS reports malware or a damaged file, stop instead.
 
-1. Double-click `start_mac.command` in the extracted folder and dismiss the verification alert.
+1. Double-click `CiteTree.app` or `start_mac.command` in the extracted folder and dismiss the verification alert.
 2. Open **Apple menu → System Settings → Privacy & Security** and scroll to **Security**.
-3. Find the message for `start_mac.command`. Click **Open** if shown, then **Open Anyway**. Confirm with your Mac login credentials if prompted.
+3. Find the message for CiteTree or `start_mac.command`. Click **Open** if shown, then **Open Anyway**. Confirm with your Mac login credentials if prompted.
 
 This option appears for about an hour after a blocked attempt. If it disappears, double-click the launcher again and return to Settings. The exception applies to this launcher. [Apple Support](https://support.apple.com/en-us/guide/mac-help/mh40616/mac)
 

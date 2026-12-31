@@ -4,7 +4,7 @@
 
 **Who cites your work, and what do they say?** CiteTree runs locally, retrieves citing papers from OpenAlex, and separates self-citations from independent citations. Explore researchers and institutions, then check the passage on the original PDF page.
 
-[▶ **Try online**](https://rmpku.github.io/CiteTree/demo/?lang=en) · [⬇️ Download local edition](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)　·　[🌐 Website](https://rmpku.github.io/CiteTree/en.html)　·　[📖 User guide](docs/guide.md)　·　[🚀 Quick start](#quick-start)
+[▶ **Try online**](https://rmpku.github.io/CiteTree/demo/?lang=en) · [⬇️ Download local edition](https://github.com/rmpku/CiteTree/releases/latest)　·　[🌐 Website](https://rmpku.github.io/CiteTree/en.html)　·　[📖 User guide](docs/guide.md)　·　[🚀 Quick start](#quick-start)
 
 ![Fictional report showing citation trends, research topics, and citing institutions](docs/report-preview.png)
 
@@ -25,17 +25,19 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 
 **Local edition** · Search for real papers, review sources, and manage projects using the Harness, researcher catalog, and cross-project PDF cache.
 
-Unzip the [download](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip) and double-click the launcher for your system. Keep the window open while dependencies install. If the browser does not open, visit the [local homepage](http://127.0.0.1:18763/). [First-time setup](docs/guide.md#setup)
+**Desktop preview** · Extract the bundle, open CiteTree, and keep the controller window open. The full workspace opens in your browser. Python is included.
 
-| 🪟 Windows | 🍎 macOS |
-| :--- | :--- |
-| `start_windows.bat` | `start_mac.command` |
+[Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple silicon](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
+
+Desktop builds are not notarized by Apple or publisher-signed on Windows. Select **Check releases** to view updates, quit the previous version, then extract the new bundle.
+
+**Source edition** · [Download CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract, and run `start_windows.bat` or `start_mac.command`. [Setup guide](docs/guide.md#setup)
 
 > [!IMPORTANT]
 > **Windows protected your PC?** Extract the ZIP first. In a SmartScreen warning, select **More info** and check the filename and source. Choose **Run anyway** only if offered and you trust the file. Stop if Windows detects malware or an organization blocks the app. [Windows troubleshooting](docs/guide.md#windows-startup)
 
 > [!IMPORTANT]
-> **First launch blocked on Mac?** If macOS cannot verify the developer after you double-click `start_mac.command`, first confirm that you trust the download. Go to **System Settings → Privacy & Security → Security**, find the launcher, choose **Open Anyway**, and authenticate if prompted. If the option is missing, try opening the launcher again and return to Settings. [Apple Support](https://support.apple.com/en-us/guide/mac-help/mh40616/mac)
+> **First launch blocked on Mac?** If macOS cannot verify the developer after you double-click CiteTree or `start_mac.command`, first confirm that you trust the download. Go to **System Settings → Privacy & Security → Security**, find the launcher, choose **Open Anyway**, and authenticate if prompted. If the option is missing, try opening the launcher again and return to Settings. [Apple Support](https://support.apple.com/en-us/guide/mac-help/mh40616/mac)
 
 1. **🌐 Choose a language.** CiteTree opens in Chinese. Select **English** at the top right to switch.
 2. **🔍 Find your papers.** Select **Start analysis** and enter a title, DOI, or Google Scholar profile.
