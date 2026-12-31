@@ -39,6 +39,19 @@ Chinese is the default. Select **English** in the top right. The browser remembe
 
 ![Citation trends and sentiment in the sample report](overview.png)
 
+## Win/Mac startup
+
+完整解压后，按下载的版本选择启动文件。首次打开遇到提示时，点击下表中的系统名称查看说明。
+
+| 系统 / System | 桌面版 / Desktop | 源码版 / Source |
+| --- | --- | --- |
+| [Windows 启动帮助](#windows-startup) | `CiteTree.exe` | `start_windows.bat` |
+| [Mac 启动帮助](#if-macos-blocks-the-first-launch) | `CiteTree.app` | `start_mac.command` |
+
+Mac 用户可在苹果菜单的「关于本机」中查看机型。芯片为 Apple M 系列时选 **Apple 芯片**，处理器为 Intel 时选 **Intel**。
+
+On Mac, check **About This Mac**. Choose **Apple silicon** for an Apple M-series chip or **Intel** for an Intel processor.
+
 ### Windows startup
 
 **Windows 首次打开被拦截？** 请先完整解压 ZIP。若 SmartScreen 提示「Windows 已保护你的电脑」，点击 **更多信息**，核对文件名和来源。仅在确认可信且系统提供选项时，点击 **仍要运行**。若提示恶意软件或被组织策略阻止，请停止操作。

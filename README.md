@@ -4,7 +4,15 @@
 
 **谁引用了你的论文？他们怎么评价你的工作？** CiteTree 是一款在本机运行的论文引用分析工具。它用 OpenAlex 检索施引论文，区分自引与他引，按学者、机构和企业整理引用，并定位 PDF 中的原句与页码。
 
-[▶ **在线体验**](https://rmpku.github.io/CiteTree/demo/)　·　[⬇️ 下载本地版](https://github.com/rmpku/CiteTree/releases/latest)　·　[🌐 项目官网](https://rmpku.github.io/CiteTree/)　·　[📖 使用指南](docs/guide.md)　·　[🚀 快速开始](#快速开始) · [Harness 设计](HARNESS.md)
+## 快速开始
+
+1. **在线体验**　[打开示例报告](https://rmpku.github.io/CiteTree/demo/#report)，用虚拟数据了解报告内容。
+
+2. **桌面版**　[Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · Mac（[Apple 芯片](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) / [Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip)） · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
+
+   完整解压后，Windows 双击 `CiteTree.exe`，Mac 双击 `CiteTree.app`，Linux 运行 `CiteTree`。[Win/Mac 启动帮助](docs/guide.md#winmac-startup)
+
+3. **源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)（[让你的大模型解析并打开](AGENT-START.md)）
 
 ![示例报告展示他引趋势、评价倾向、研究主题和机构分布](docs/report-preview.png)
 
@@ -18,20 +26,6 @@
 
 > [!TIP]
 > **撰写基金申请书时**，可用核实过的引文和页码说明同行如何使用或评价你的研究成果。
-
-## 快速开始
-
-1. **在线体验**　[打开示例报告](https://rmpku.github.io/CiteTree/demo/#report)，用虚拟数据了解报告内容。
-
-2. **桌面版**　下载适合你系统的版本，完整解压后打开 CiteTree，即可分析自己的论文。
-
-   [Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple 芯片](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
-
-   [Windows 启动帮助](docs/guide.md#windows-startup) · [Mac 启动帮助](docs/guide.md#if-macos-blocks-the-first-launch)
-
-3. **源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)（[让你的大模型解析并打开](AGENT-START.md)）。也可手动解压，Windows 双击 `start_windows.bat`，macOS 双击 `start_mac.command`。
-
-   [安装说明](docs/guide.md#setup) · [Windows 启动帮助](docs/guide.md#windows-startup) · [Mac 启动帮助](docs/guide.md#if-macos-blocks-the-first-launch)
 
 ## 如何分析自己的论文
 
