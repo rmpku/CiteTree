@@ -20,6 +20,8 @@ jobs:
         shell: pwsh
         run: |
           $env:CITETREE_DATA = Join-Path $env:RUNNER_TEMP 'Test Data'
+          $env:PYTHONHOME = 'Z:\nonexistent'
+          $env:PYTHONPATH = 'Z:\invalid'
           $proc = Start-Process cmd.exe -ArgumentList '/d /c call "CiteTree Citation Analysis\start_windows.bat"' -PassThru -NoNewWindow
           try {
             for ($i = 0; $i -lt 120; $i++) {
@@ -32,6 +34,10 @@ jobs:
             }
             if ($page.Content -notmatch 'CiteTree') { throw 'Homepage unavailable' }
             Invoke-RestMethod http://127.0.0.1:18763/models
+            $again = & cmd.exe /d /c 'call "CiteTree Citation Analysis\start_windows.bat"'
+            if ($LASTEXITCODE -ne 0 -or ($again -join ' ') -notmatch 'already running') {
+              throw "Repeat launch did not reuse the existing server: $again"
+            }
           } finally {
             if (!$proc.HasExited) { taskkill /F /T /PID $proc.Id }
           }
@@ -42,3 +48,28 @@ jobs:
           .\.venv\Scripts\python.exe -m citetree.knowledge
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           .\.venv\Scripts\python.exe -m unittest discover
+      - name: Recover a broken environment without modifying the original
+        shell: pwsh
+        working-directory: "CiteTree Citation Analysis"
+        run: |
+          Rename-Item .venv .venv-original
+          New-Item -ItemType Directory .venv | Out-Null
+          Set-Content .venv\keep.txt 'preserve'
+          $env:CITETREE_DATA = Join-Path $env:RUNNER_TEMP 'Recovery Data'
+          $env:PATH = "$env:pythonLocation;$env:SystemRoot\System32;$env:SystemRoot"
+          $proc = Start-Process cmd.exe -ArgumentList '/d /c start_windows.bat' -PassThru -NoNewWindow
+          try {
+            for ($i = 0; $i -lt 90; $i++) {
+              if ($proc.HasExited) { throw "Recovery exited early ($($proc.ExitCode))" }
+              try {
+                $models = Invoke-RestMethod http://127.0.0.1:18763/models -TimeoutSec 2
+                if ($null -ne $models.Codex) { break }
+              } catch { }
+              Start-Sleep 1
+            }
+            if ($null -eq $models.Codex) { throw 'Recovery did not start the app' }
+            if (!(Test-Path .venv-citetree\Scripts\python.exe)) { throw 'Recovery environment missing' }
+            if ((Get-Content .venv\keep.txt) -ne 'preserve') { throw 'Existing environment changed' }
+          } finally {
+            if (!$proc.HasExited) { taskkill /F /T /PID $proc.Id }
+          }

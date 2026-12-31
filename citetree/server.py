@@ -649,8 +649,12 @@ def open_homepage():
     if sys.platform == "darwin":
         if subprocess.run(["/usr/bin/open", URL]).returncode == 0:
             return
-    if not webbrowser.open(URL):
-        print(f"Open {URL} in your browser.", flush=True)
+    try:
+        if webbrowser.open(URL):
+            return
+    except (OSError, webbrowser.Error):
+        pass
+    print(f"Open {URL} in your browser.", flush=True)
 
 
 def main():
@@ -660,11 +664,16 @@ def main():
     try:
         server = ThreadingHTTPServer(("127.0.0.1", 18763), Handler)
     except OSError:
-        with urlopen(URL + "/models", timeout=3) as response:
-            if "Codex" not in json.load(response):
-                raise
+        try:
+            with urlopen(URL + "/models", timeout=3) as response:
+                models_info = json.loads(response.read(4096))
+            if not isinstance(models_info, dict) or not {"Codex", "API"} <= models_info.keys():
+                raise ValueError("Unexpected service")
+        except (OSError, ValueError):
+            sys.exit(f"Cannot start CiteTree at {URL}. Check whether port 18763 is in use.")
+        print(f"CiteTree is already running at {URL}", flush=True)
         open_homepage()
-        sys.exit()
+        return
     jobs = Queue(analyze, read_pdf)
     jobs.synthesize = infer
     inventories = Inventory(jobs.root)
