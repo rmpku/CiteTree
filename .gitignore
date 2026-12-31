@@ -101,3 +101,11 @@ reports/
 !/web/workspace.css
 !/web/workspace.js
 !/start_mac.command
+
+# Shared UI and static demo build
+!/.github/workflows/pages.yml
+!/scripts/build_pages.py
+!/tests/test_pages.py
+!/tests/editions.cjs
+!/web/local.js
+!/web/demo.js

@@ -11,7 +11,7 @@ for name in ("style.css", "workspace.css", "report.css"):
     html = html.replace(
         f'<link rel="stylesheet" href="{name}">', f"<style>{css}</style>"
     )
-for name in ("report.js", "cultivation.js", "app.js", "inventory.js", "workspace.js"):
+for name in ("report.js", "cultivation.js", "app.js", "local.js", "inventory.js", "workspace.js"):
     js = (web / name).read_text(encoding="utf8")
     html = html.replace(f'<script src="{name}"></script>', f"<script>{js}</script>")
 for name, mime in (("tree.svg", "image/svg+xml"), ("masters.webp", "image/webp")):

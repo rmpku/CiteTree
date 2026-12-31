@@ -54,3 +54,4 @@ h1{font-size:clamp(30px,9.3vw,52px)}:lang(en) h1{font-size:clamp(28px,8.3vw,48px
 nav{min-height:65px}.actions{gap:15px;font-size:14px}.download{padding:11px 16px}
 }
 @media(max-width:460px){.art{width:75%}.actions{gap:12px}.tabs{font-size:13px}.tabs a{padding:7px 9px}nav,.links{gap:11px;font-size:14px}}
+.local-download{display:inline-flex;align-items:center;gap:8px}

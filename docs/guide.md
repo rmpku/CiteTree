@@ -2,6 +2,12 @@
 
 [Back to CiteTree](../README.md)
 
+## Choose an edition
+
+The [online demo](https://rmpku.github.io/CiteTree/demo/?lang=en#report) runs in your browser with fictional data. Try a scholar card, filter by topic or year, enlarge a passage, and select evidence to export as HTML or print to PDF. No local tasks, uploads, remote searches, or model requests are available. Only your language preference is saved by the demo.
+
+For real papers, use the local edition. Both editions use the same report components. Retrieval, model calls, the researcher catalog, evidence verification, Word export, and project caches require the local service.
+
 ## Setup
 
 [Download the project](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract the entire archive, and open the folder containing `server.py`.

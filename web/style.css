@@ -879,3 +879,15 @@ button:disabled {
   .hero .actions .outline {white-space:nowrap;padding-inline:8px}
   .hero .actions .outline svg {display:none}
 }
+
+.demo-download {display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none}
+.demo-footer {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding:28px 0 44px}
+.demo-footer p {color:var(--muted);margin:6px 0}
+[data-edition=demo] .guide-start {display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap}
+[data-edition=demo] .sitebar .demo-download {padding:8px 14px}
+@media(max-width:480px) {
+  [data-edition=demo] .sitebar .demo-download {padding:7px 9px}
+  [data-edition=demo] .tools {gap:9px}
+  [data-edition=demo] .tools svg {display:none}
+  [data-edition=demo] .hero .actions {gap:8px}
+}

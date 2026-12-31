@@ -4,7 +4,7 @@
 
 **Who cites your work, and what do they say?** CiteTree runs locally, retrieves citing papers from OpenAlex, and separates self-citations from independent citations. Explore researchers and institutions, then check the passage on the original PDF page.
 
-[⬇️ **Download CiteTree**](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)　·　[🌐 Website](https://rmpku.github.io/CiteTree/en.html)　·　[📖 User guide](docs/guide.md)　·　[🚀 Quick start](#quick-start)
+[▶ **Try online**](https://rmpku.github.io/CiteTree/demo/?lang=en) · [⬇️ Download local edition](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)　·　[🌐 Website](https://rmpku.github.io/CiteTree/en.html)　·　[📖 User guide](docs/guide.md)　·　[🚀 Quick start](#quick-start)
 
 ![Fictional report showing citation trends, research topics, and citing institutions](docs/report-preview.png)
 
@@ -20,6 +20,10 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 > **Writing a grant proposal?** Use a verified excerpt and its page number to illustrate how other researchers discuss your work.
 
 ## Quick start
+
+**[Online demo](https://rmpku.github.io/CiteTree/demo/?lang=en#report)** · Explore the fictional report, filter eight excerpts by scholar or topic, and export HTML or print to PDF. The demo accepts no papers and makes no model calls.
+
+**Local edition** · Search for real papers, review sources, and manage projects using the Harness, researcher catalog, and cross-project PDF cache.
 
 Unzip the [download](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip) and double-click the launcher for your system. Keep the window open while dependencies install. If the browser does not open, visit the [local homepage](http://127.0.0.1:18763/). [First-time setup](docs/guide.md#setup)
 

@@ -4,7 +4,7 @@
 
 **谁引用了你的论文？他们怎么评价你的工作？** CiteTree 是一款在本机运行的论文引用分析工具。它用 OpenAlex 检索施引论文，区分自引与他引，按学者、机构和企业整理引用，并定位 PDF 中的原句与页码。
 
-[⬇️ **下载 CiteTree**](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)　·　[🌐 项目官网](https://rmpku.github.io/CiteTree/)　·　[📖 使用指南（英文）](docs/guide.md)　·　[🚀 快速开始](#快速开始)
+[▶ **在线体验**](https://rmpku.github.io/CiteTree/demo/)　·　[⬇️ 下载本地版](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)　·　[🌐 项目官网](https://rmpku.github.io/CiteTree/)　·　[📖 使用指南（英文）](docs/guide.md)　·　[🚀 快速开始](#快速开始)
 
 ![示例报告展示他引趋势、评价倾向、研究主题和机构分布](docs/report-preview.png)
 
@@ -20,6 +20,10 @@
 > **撰写基金申请书时**，可用核实过的引文和页码说明同行如何使用或评价你的研究成果。
 
 ## 快速开始
+
+**[在线体验版](https://rmpku.github.io/CiteTree/demo/#report)**　无需安装。查看虚拟报告，按学者或主题筛选 8 条引文，导出 HTML 或打印为 PDF。在线版不接收论文，不调用模型。
+
+**本地完整版**　分析自己的论文。支持 Harness 调度、跨站全文检索、专家库增补、原文核验与跨项目缓存。
 
 [下载并解压项目](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)，双击对应系统的启动文件。首次启动可能需要联网安装依赖，请保持窗口打开。若浏览器未自动跳转，可点击[打开本机首页](http://127.0.0.1:18763/)。[安装说明（英文）](docs/guide.md#setup)
 

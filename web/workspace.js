@@ -1,4 +1,3 @@
-const offline = location.protocol === 'file:'
 let step = 1,
   mode = 'paper',
   papers = [],
@@ -13,25 +12,10 @@ let step = 1,
   timer, waiting = false
 const steps = () => t(['选择论文', '确认并启动分析'], ['Find papers', 'Review and start'])
 const selected = () => papers
-const button = (label, call, cls = 'outline') => `<button type="button" class="${cls}" onclick="${call}">${label}</button>`
-
 function start() {
   dlg.close()
   location.hash = 'analysis'
 }
-
-// A press that starts inside the guide and ends outside should not dismiss it.
-function onGuideBackdrop(event) {
-  if (event.target !== dlg || !dlg.classList.contains('guide')) return false
-  const {left, right, top, bottom} = dlg.getBoundingClientRect()
-  return event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom
-}
-let guidePressOutside = false
-dlg.addEventListener('pointerdown', event => { guidePressOutside = onGuideBackdrop(event) })
-dlg.addEventListener('click', event => {
-  if (guidePressOutside && onGuideBackdrop(event)) dlg.close()
-  guidePressOutside = false
-})
 
 function help() {
   const flow = [
@@ -40,20 +24,7 @@ function help() {
     ['spark', t('启动分析', 'Run analysis'), t('报告内附完整他引清单', 'Report includes the inventory')],
     ['download', t('核验与导出', 'Review and export'), t('在「任务与报告」核对原文', 'Check sources in Tasks & reports')]
   ]
-  const chart = flow.map(([symbol, title, hint], i) => `
-    <li><span aria-hidden="true">${icon(symbol, 24)}</span>
-      <div><strong>${title}</strong><small>${hint}</small></div>
-      ${i < flow.length - 1 ? icon('arrow', 22) : ''}
-    </li>`).join('')
-  modal(t('使用指南', 'Guide'), `
-    <ol class="guide-flow">${chart}</ol>
-    <div class="guide-start">${button(t('新建分析', 'New analysis') + icon('arrow'), 'start()', 'primary')}</div>`, true)
-  dlg.classList.add('guide')
-}
-
-function focusPanel(hash) {
-  const target = hash === '#sample' ? hash : '#home'
-  $(target).scrollIntoView({behavior:'instant'})
+  showGuide(flow, button(t('新建分析', 'New analysis') + icon('arrow'), 'start()', 'primary'))
 }
 
 function route() {

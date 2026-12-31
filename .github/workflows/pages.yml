@@ -1,0 +1,49 @@
+name: CiteTree online demo
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'docs/**'
+      - 'scripts/build_pages.py'
+      - '.github/workflows/pages.yml'
+      - 'tests/test_pages.py'
+      - 'tests/editions.cjs'
+      - 'scripts/bundle.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest tests.test_pages
+      - run: python3 scripts/build_pages.py
+      - name: Check both editions at desktop and mobile widths
+        run: |
+          python3 scripts/bundle.py
+          npm install --no-save --ignore-scripts playwright@1.62.1
+          CHROME_CHANNEL=chrome node tests/editions.cjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist/pages
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
