@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="184" viewBox="0 0 1040 184" role="img">
+  <title>Who cites your paper? What do they say about it? Of 100 citations, which papers used your method? Which found its limits? CiteTree separates self-citations from independent citations using OpenAlex. Use AI to analyze citation context and check the highlighted passages in the PDF.</title>
+  <defs>
+    <linearGradient id="bg" x2="1" y2=".35">
+      <stop stop-color="#103932"/><stop offset="1" stop-color="#145545"/>
+    </linearGradient>
+    <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="8" cy="8" r="1" fill="#a0efd1" opacity=".22"/>
+    </pattern>
+    <g id="paper" stroke-linecap="round">
+      <rect x="-12" y="-15" width="24" height="30" rx="4" fill="#e2f7e8"/>
+      <path d="M-6 -7H6 M-6 0H6 M-6 7H1" stroke="#37886e" stroke-width="2.5"/>
+      <path d="M-6 0H6" stroke="#e59e40" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="1040" height="184" rx="16" fill="url(#bg)"/>
+  <rect x="784" width="250" height="184" fill="url(#dots)"/>
+  <g transform="translate(902 0)">
+    <circle cy="94" r="77" fill="#7ae9bf" opacity=".09"/>
+    <circle cy="94" r="68" stroke="#86dbbd" stroke-opacity=".48" fill="none" stroke-dasharray="3 6"/>
+    <g stroke="#8ce3bb" fill="none" stroke-width="2">
+      <path d="M0 144V90Q0 58 -48 58H-76 M0 110Q0 81 38 81T77 50 M0 116Q-13 97 -67 97L-91 116 M0 124Q20 109 72 109L92 128 M0 100V34"/>
+      <path d="M-42 58L-60 31 M-38 97L-62 125 M40 81L49 46 M46 109L66 92"/>
+    </g>
+    <g fill="#fdd48c"><circle cx="-60" cy="31" r="4"/><circle cx="49" cy="46" r="4"/><circle cx="-62" cy="125" r="4"/><circle cx="66" cy="92" r="4"/><circle cy="92" r="6"/></g>
+    <g fill="#63d4a8"><path d="M-7 86Q-34 86 -37 62Q-14 64 -7 86 M8 71Q9 49 33 47Q28 66 8 71 M-9 122Q-34 125 -40 106Q-20 104 -9 122 M10 105Q14 87 36 89Q31 105 10 105"/></g>
+    <use href="#paper" transform="translate(0 32)"/><use href="#paper" transform="translate(-77 53) rotate(-16)"/>
+    <use href="#paper" transform="translate(80 52) rotate(15)"/><use href="#paper" transform="translate(-90 119) rotate(-8) scale(.78)"/>
+    <use href="#paper" transform="translate(91 127) rotate(10) scale(.78)"/>
+    <path fill="#72dab0" d="M-59 136Q-21 130 0 149Q21 130 59 136L64 151Q22 147 0 162Q-22 147 -64 151Z"/>
+    <path fill="#e1f8e6" d="M-50 127Q-17 125 0 145Q17 125 50 127L58 144Q23 139 0 155Q-23 139 -58 144Z"/>
+  </g>
+  <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif">
+    <text x="33" y="50" font-size="29" font-weight="700" fill="#f2fff7">Who cites your paper? <tspan fill="#9af2c6">What do they say about it?</tspan></text>
+    <text x="34" y="88" fill="#ffdc95" font-size="20" font-weight="600">Of 100 citations, which papers used your method? Which found its limits?</text>
+    <text x="34" y="125" fill="#e1f5ef" font-size="19">CiteTree separates self-citations from independent citations using OpenAlex.</text>
+    <text x="34" y="154" fill="#e1f5ef" font-size="19">Use AI to analyze citation context and check the highlighted passages in the PDF.</text>
+  </g>
+</svg>

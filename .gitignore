@@ -124,3 +124,5 @@ reports/
 !/scripts/agent.py
 !/tests/test_screening.py
 !/HARNESS.md
+!/docs/intro-zh.svg
+!/docs/intro-en.svg

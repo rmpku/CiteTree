@@ -1,18 +1,24 @@
-# 🌳 CiteTree · Paper Citation Analysis
+# 🌳 CiteTree · Paper Citation Analysis　<sub><sup>[简体中文](README.md) · English</sup></sub>
 
-🌐 [简体中文](README.md) · **English**
+![Who cites your paper? What do they say about it? Of 100 citations, which papers used your method? Which found its limits? CiteTree separates self-citations from independent citations using OpenAlex. Use AI to analyze citation context and check the highlighted passages in the PDF.](docs/intro-en.svg)
 
-**Who cites your work, and what do they say?** CiteTree runs locally, retrieves citing papers from OpenAlex, and separates self-citations from independent citations. Explore researchers and institutions, then check the passage on the original PDF page.
+<table>
+<tr>
+<td width="155" align="center" valign="middle">
 
-## Quick start
+### Quick start
 
-1. **Online demo**　[Explore a sample report](https://rmpku.github.io/CiteTree/demo/?lang=en#report) with fictional data.
-
-2. **Desktop app**　[Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · Mac ([Apple silicon](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) / [Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip)) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
-
-   Extract the entire archive. Double-click `CiteTree.exe` on Windows or `CiteTree.app` on Mac. On Linux, run `CiteTree`. [Win/Mac startup help](docs/guide.md#winmac-startup)
-
-3. **Source edition**　[Download CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip) ([let your AI assistant inspect and launch it](AGENT-START.md))
+</td>
+<td width="885" valign="middle">
+<ol>
+<li><p><strong>Online demo</strong>　<a href="https://rmpku.github.io/CiteTree/demo/?lang=en#report">Explore the sample report</a> with fictional data.</p></li>
+<li><p><strong>Desktop app</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip">Windows x64</a> · Mac (<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip">Apple silicon</a> / <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip">Intel</a>) · <a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz">Linux x64</a><br>
+Extract the archive. Open <code>CiteTree.exe</code> on Windows or <code>CiteTree.app</code> on Mac. Run <code>CiteTree</code> on Linux. <a href="docs/guide.md#winmac-startup">Win/Mac startup help</a></p></li>
+<li><p><strong>Source edition</strong>　<a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip">Download CiteTree.zip</a> (<a href="AGENT-START.md">let your AI assistant inspect and launch it</a>)</p></li>
+</ol>
+</td>
+</tr>
+</table>
 
 ![Fictional report showing citation trends, research topics, and citing institutions](docs/report-preview.png)
 
