@@ -9,6 +9,9 @@ jobs:
       matrix:
         os: [macos-15, macos-15-intel, windows-latest, ubuntu-22.04]
     runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: app
     timeout-minutes: 18
     env:
       PYTHONUTF8: "1"
@@ -29,6 +32,6 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: desktop-${{ matrix.os }}
-          path: dist/desktop/*
+          path: app/dist/desktop/*
           if-no-files-found: error
           retention-days: 7

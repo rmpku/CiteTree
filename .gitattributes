@@ -1,4 +1,4 @@
 # The manifest checks the exact bytes of each knowledge pack.
-knowledge/*.jsonl -text
+app/knowledge/*.jsonl -text
 *.command text eol=lf
 *.bat -text whitespace=cr-at-eol

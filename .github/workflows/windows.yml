@@ -22,7 +22,7 @@ jobs:
           $env:CITETREE_DATA = Join-Path $env:RUNNER_TEMP 'Test Data'
           $env:PYTHONHOME = 'Z:\nonexistent'
           $env:PYTHONPATH = 'Z:\invalid'
-          $proc = Start-Process cmd.exe -ArgumentList '/d /c call "CiteTree Citation Analysis\start_windows.bat"' -PassThru -NoNewWindow
+          $proc = Start-Process cmd.exe -ArgumentList '/d /c call "CiteTree Citation Analysis\app\start_windows.bat"' -PassThru -NoNewWindow
           try {
             for ($i = 0; $i -lt 120; $i++) {
               if ($proc.HasExited) { throw "Launcher exited early ($($proc.ExitCode))" }
@@ -34,7 +34,7 @@ jobs:
             }
             if ($page.Content -notmatch 'CiteTree') { throw 'Homepage unavailable' }
             Invoke-RestMethod http://127.0.0.1:18763/models
-            $again = & cmd.exe /d /c 'call "CiteTree Citation Analysis\start_windows.bat"'
+            $again = & cmd.exe /d /c 'call "CiteTree Citation Analysis\app\start_windows.bat"'
             if ($LASTEXITCODE -ne 0 -or ($again -join ' ') -notmatch 'already running') {
               throw "Repeat launch did not reuse the existing server: $again"
             }
@@ -42,7 +42,7 @@ jobs:
             if (!$proc.HasExited) { taskkill /F /T /PID $proc.Id }
           }
       - name: Verify knowledge packs and run offline tests
-        working-directory: "CiteTree Citation Analysis"
+        working-directory: "CiteTree Citation Analysis/app"
         shell: pwsh
         run: |
           .\.venv\Scripts\python.exe -m citetree.knowledge
@@ -50,7 +50,7 @@ jobs:
           .\.venv\Scripts\python.exe -m unittest discover
       - name: Recover a broken environment without modifying the original
         shell: pwsh
-        working-directory: "CiteTree Citation Analysis"
+        working-directory: "CiteTree Citation Analysis/app"
         run: |
           Rename-Item .venv .venv-original
           New-Item -ItemType Directory .venv | Out-Null

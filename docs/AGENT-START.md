@@ -6,7 +6,7 @@
 
 ## 手动启动或检查
 
-1. 在解压后的项目根目录打开终端。路径有空格时加引号。使用 Python 3.10 或更高版本，推荐 Python 3.12。下文的 `python` 在 macOS/Linux 可替换为 `python3`，Windows 可用 `py -3.12`。
+1. 在含有 `server.py` 的目录打开终端。从 GitHub 克隆或下载仓库后，先进入 `app/`。旧版源码包若已在根目录提供 `server.py`，直接在那里执行即可。路径有空格时加引号。使用 Python 3.10 或更高版本，推荐 Python 3.12。下文的 `python` 在 macOS/Linux 可替换为 `python3`，Windows 可用 `py -3.12`。
 2. 运行 `python -c "import pypdfium2, PIL, docx"`。若缺依赖，先执行 `python -m venv .venv`。之后将 python 换成 Windows 的 `.venv\Scripts\python.exe` 或 macOS/Linux 的 `.venv/bin/python`，执行 `python -m pip install -r requirements.txt` 和 `python -m pip check`。离线时可用已备好的兼容 wheel 目录配合 `--no-index --find-links`，否则改用内置环境的桌面版。勿关闭安全防护。
 3. 若 18763 端口已占用，先运行 `python scripts/agent.py check`。同版本直接打开 [工作台](http://127.0.0.1:18763/)。不同版本或未知服务应先确认所属和运行中的任务，不要强制结束进程。
 4. 端口空闲时运行 `python server.py --open`，保留终端。另开终端用 `python scripts/agent.py check` 核对服务名和版本，再确认首页可打开。手动访问 [版本信息](http://127.0.0.1:18763/version) 也可。只监听本机。关闭所有工作台标签页，等任务完成约 5 秒后自动退出。无浏览器环境可运行 `python server.py`，工作结束后在终端按 Ctrl+C。

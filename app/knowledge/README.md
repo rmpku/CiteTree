@@ -12,7 +12,7 @@ OpenAlex and Wikidata publish structured data under CC0. Profiles retain factual
 
 ## Maintenance
 
-Run `python -m citetree.knowledge` from the project root to verify the manifest. The original queries follow. Results can change over time.
+Run `python -m citetree.knowledge` from the directory containing `server.py` (`app/` in a Git checkout) to verify the manifest. The original queries follow. Results can change over time.
 
 Save OpenAlex pages as `p1.json` through `p80.json`, replacing N with each page number.
 

@@ -18,9 +18,9 @@ def build(out):
     out.mkdir()
     demo = out / "demo"
     demo.mkdir()
-    for source, target, names in (("docs", out, SITE), ("web", demo, DEMO)):
+    for source, target, names in ((ROOT.parent / "docs", out, SITE), (ROOT / "web", demo, DEMO)):
         for name in names:
-            path = ROOT / source / name
+            path = source / name
             if path.is_symlink() or not path.is_file():
                 raise ValueError(path)
             shutil.copyfile(path, target / name)

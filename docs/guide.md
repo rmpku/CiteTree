@@ -28,7 +28,7 @@ Use **Models → Check releases** to see new versions. Before updating, finish a
 
 ### Source bundle
 
-[Download the project](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract the entire archive, and open the folder containing `server.py`.
+[Download the project](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract the entire archive, and open the folder containing `server.py`. For a GitHub checkout, enter `app/` first. Earlier release archives may already contain the launchers at the top level.
 
 - **Windows** — Double-click **start_windows.bat**. The first launch creates a private environment in the project folder and downloads the required packages. If the launcher cannot find a runtime, install [Python for Windows](https://www.python.org/downloads/windows/) (3.12 recommended) and reopen **start_windows.bat**.
 - **macOS** — Double-click **start_mac.command**. It reopens CiteTree if it is already running. On first use, it looks for a compatible runtime, including Anaconda, and uses an existing installation if all dependencies are available. Otherwise it creates a project-local environment and downloads the required packages. If prompted, install [Python for macOS](https://www.python.org/downloads/macos/) (3.12 recommended), then double-click the launcher again.
@@ -125,7 +125,7 @@ Check the discipline and research fields on the confirmation page. Select **Star
 
 CiteTree checks this project, other projects, and archived projects for reusable PDFs before downloading. It compares work IDs, DOIs, or source URLs and checks file integrity. Conflicting DOIs prevent reuse. A title alone cannot identify a cached copy.
 
-The [public search module](../citetree/public_search.py) checks publishers, academic repositories, search engines, and public GitHub repositories. A candidate PDF must pass source, size, readability, and first-page identity checks. Automatic PDFs are limited to 64 MiB and extracted text to 160,000 characters. [Open text retrieval](../citetree/open_text.py) can also use Europe PMC XML or supported publisher pages. A missing copy means the search found no verifiable full text within its limits.
+The [public search module](../app/citetree/public_search.py) checks publishers, academic repositories, search engines, and public GitHub repositories. A candidate PDF must pass source, size, readability, and first-page identity checks. Automatic PDFs are limited to 64 MiB and extracted text to 160,000 characters. [Open text retrieval](../app/citetree/open_text.py) can also use Europe PMC XML or supported publisher pages. A missing copy means the search found no verifiable full text within its limits.
 
 The processing CSV distinguishes successful analyses, inaccessible full text, and failed attempts. Review the suggested reading list for papers that may merit manual retrieval. Venue, institution, and citation indicators are prioritization aids. They do not establish the quality of a paper.
 
@@ -137,7 +137,7 @@ Open **Tasks & reports** and select **View full report**. For a multi-paper proj
 
 Select a scholar or research topic to find corresponding passages. Check each quote in its original context before using it. The assessment describes the citation in the paper and cannot establish the personal views of every author.
 
-The [shared catalog](../knowledge/README.md) supplies researcher identifiers, recognition leads, and sourced credentials. Name matches and high h-indices alone do not establish identity. Conflicting ORCIDs suspend credential matching. A current title may postdate the citation. See the [classification rules](../rules/dimension_rules.json), [profiles](../rules/insight_rules.json), and [review criteria](../rules/priority_rules.json).
+The [shared catalog](../app/knowledge/README.md) supplies researcher identifiers, recognition leads, and sourced credentials. Name matches and high h-indices alone do not establish identity. Conflicting ORCIDs suspend credential matching. A current title may postdate the citation. See the [classification rules](../app/rules/dimension_rules.json), [profiles](../app/rules/insight_rules.json), and [review criteria](../app/rules/priority_rules.json).
 
 Filter by target paper, keyword, topic, self-citation, or sentiment. With no selection, exports use the visible evidence. With a selection, they use the selected items. Summary statistics retain their overall scope. HTML, Word, and print-to-PDF reports include the full inventory and processing status. Review that appendix before sharing.
 
@@ -158,4 +158,4 @@ Analysis sends relevant text and bibliographic details to the chosen model provi
 
 Use **Screen authors** on a saved inventory to refresh metadata without reanalyzing text. Pending relationships appear separately. Export the current bylines as CSV or Word. **Screening summary** previews aggregate diagnostics locally. Hide counts before copying if needed. No data is sent by this action.
 
-For source launches see [the agent instructions](../AGENT-START.md). The local artifact `dist/CiteTree-source.zip` is distributed as `CiteTree.zip`. Before release, verify the version, identical SHA-256 values, and matching desktop assets and release links. Do not mix desktop and source versions.
+For source launches see [the agent instructions](AGENT-START.md). The local artifact `dist/CiteTree-source.zip` is distributed as `CiteTree.zip`. Before release, verify the version, identical SHA-256 values, and matching desktop assets and release links. Do not mix desktop and source versions.

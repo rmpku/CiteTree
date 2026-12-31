@@ -3,13 +3,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'web/**'
+      - 'app/web/**'
       - 'docs/**'
-      - 'scripts/build_pages.py'
+      - 'app/scripts/build_pages.py'
       - '.github/workflows/pages.yml'
-      - 'tests/test_pages.py'
-      - 'tests/editions.cjs'
-      - 'scripts/bundle.py'
+      - 'app/tests/test_pages.py'
+      - 'app/tests/editions.cjs'
+      - 'app/scripts/bundle.py'
   workflow_dispatch:
 
 permissions:
@@ -21,6 +21,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
     steps:
       - uses: actions/checkout@v6
         with:
@@ -34,7 +37,7 @@ jobs:
           CHROME_CHANNEL=chrome node tests/editions.cjs
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: dist/pages
+          path: app/dist/pages
   deploy:
     needs: build
     runs-on: ubuntu-latest

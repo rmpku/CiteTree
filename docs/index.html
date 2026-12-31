@@ -69,7 +69,7 @@
 <p><b>Windows</b>　完整解压后打开 CiteTree.exe。若 SmartScreen 提示无法识别应用，点「更多信息」，核对文件名后选择「仍要运行」。<a href="https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation">微软说明 ↗</a></p>
 <p>若提示文件损坏、检测到恶意软件或被组织策略阻止，请停止操作，保留系统安全设置。</p></details>
 <ol><li><h3>下载并解压</h3><p>解压后打开 CiteTree，工作台会自动在浏览器中打开。关闭所有工作台标签页后，服务会在任务完成后自动退出。</p></li><li><h3>检测环境，选择论文</h3><p>首次打开会检查 Codex CLI 和登录状态。也可选择兼容 API 或稍后设置。输入题名、DOI 或 Google 学术主页链接查找论文。</p></li><li><h3>回查原文，导出报告</h3><p>用本机 Codex CLI 或兼容 API 分析引文。在「任务与报告」核对原句和页码，再导出 Word、HTML 或打印为 PDF。</p></li></ol>
-<h3>源码版</h3><div class="actions"><span><a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip">下载源码 ↓</a><a href="https://github.com/rmpku/CiteTree/blob/main/AGENT-START.md">（让你的大模型解析并打开）</a></span><a href="https://github.com/rmpku/CiteTree#快速开始">首次启动说明 ↗</a><a href="https://github.com/rmpku/CiteTree/blob/main/docs/guide.md">使用指南（英文） ↗</a></div>
+<h3>源码版</h3><div class="actions"><span><a href="https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip">下载源码 ↓</a><a href="https://github.com/rmpku/CiteTree/blob/main/docs/AGENT-START.md">（让你的大模型解析并打开）</a></span><a href="https://github.com/rmpku/CiteTree#快速开始">首次启动说明 ↗</a><a href="https://github.com/rmpku/CiteTree/blob/main/docs/guide.md">使用指南（英文） ↗</a></div>
 </div></section>
 <section class="wrap"><h2>常见问题</h2>
 <details><summary>为什么他引数量和 Google 学术不同？</summary><p>Google 学术主页可用来选择代表作。CiteTree 自动检索的是 OpenAlex 中与所选版本匹配的施引论文。数据库覆盖范围、版本归并和自引识别都会影响统计结果。</p></details><details><summary>每篇论文都能看到引用原文吗？</summary><p>需要有可读取的全文。没有全文的记录仍保留在清单中，你可以补充有权使用的 PDF。姓名相近或身份信息冲突时，请人工核实作者。</p></details><details><summary>论文内容会发送到哪里？</summary><p>项目和报告默认保存在本机。检索时会向学术服务发送查询信息；启用他引分析时，相关论文文本会发送给所选模型。只生成清单不调用模型。</p></details>
