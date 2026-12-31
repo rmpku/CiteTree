@@ -31,11 +31,3 @@
 [How CiteTree retrieves citations and verifies passages](docs/guide.md#analyze-citations)
 
 ![ImageSentinel report showing the highlighted citation alongside the original passage on page 3](docs/citation-evidence.png)
-
-## How to analyze your papers
-
-1. **Choose a language.** CiteTree opens in Chinese. Select **English** at the top right to switch.
-2. **Find your papers.** Select **Start analysis**, enter a title, DOI, or Google Scholar profile, and choose your papers.
-3. **Choose the scope.** Build an inventory, add author statistics, or include full-text analysis. Only full-text analysis requires a model.
-4. **Review the results.** Open **Tasks & reports** to check quotations, export a report, refresh author records, or preview screening diagnostics.
-5. **Privacy.** Automatic searches query public scholarly sources. Full-text analysis sends relevant passages to the selected model. [Storage and privacy](docs/guide.md#storage-and-privacy)
