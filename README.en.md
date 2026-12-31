@@ -1,6 +1,6 @@
 # 🌳 CiteTree · Paper Citation Analysis　<sub><sup>[简体中文](README.md) · English</sup></sub>
 
-![See your impact. Who cites your paper? What do they say? Which studies used your method, and which identified its limits? Which leading scholars cited your paper? Which teams at major companies or top universities cited it?](docs/intro-en.svg)
+![See your impact. Who cites your paper? What do they say? Which studies used your method? Which leading scholars cited your paper? Which teams at major companies or top universities cited it?](docs/intro-en.svg)
 
 <a name="quick-start"></a>
 <table>

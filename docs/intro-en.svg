@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1040" height="160" viewBox="0 0 1040 160" role="img">
-  <title>See your impact. Who cites your paper? What do they say? Which studies used your method, and which identified its limits? Which leading scholars cited your paper? Which teams at major companies or top universities cited it?</title>
+  <title>See your impact. Who cites your paper? What do they say? Which studies used your method? Which leading scholars cited your paper? Which teams at major companies or top universities cited it?</title>
   <defs>
     <linearGradient id="bg" x2="1" y2=".35">
       <stop stop-color="#103932"/><stop offset="1" stop-color="#145545"/>
@@ -39,13 +39,9 @@
     <text x="107" y="65" font-size="27" fill="#287e62">See your</text>
     <text x="107" y="109" font-size="46" fill="#104937">impact</text>
   </g>
-  <g font-family="Arial, PingFang SC, Microsoft YaHei, sans-serif">
-    <text x="231" y="39" font-size="25" font-weight="700" fill="#f2fff7">Who cites your paper? <tspan fill="#9af2c6">What do they say?</tspan></text>
-    <path d="M232 70l5 -5 5 5 -5 5Z" fill="#ffda8c"/>
-    <text x="253" y="76" font-size="18" fill="#e4f8f0">Which studies used your method, and which identified its limits?</text>
-    <path d="M232 101l5 -5 5 5 -5 5Z" fill="#ffda8c"/>
-    <text x="253" y="107" font-size="18" fill="#e4f8f0">Which leading scholars cited your paper?</text>
-    <path d="M232 132l5 -5 5 5 -5 5Z" fill="#ffda8c"/>
-    <text x="253" y="138" font-size="18" fill="#e4f8f0">Which teams at major companies or top universities cited it?</text>
-  </g>
+  <!-- Citation questions -->
+  <text x="229" y="40" font-family="Georgia,serif" font-style="italic" font-size="27" font-weight="700"><tspan fill="#f6fff9" font-weight="700">Who cites your paper? </tspan><tspan fill="#9cf4c7" font-weight="700">What do they say?</tspan></text>
+  <text x="229" y="76" font-family="Georgia,serif" font-style="italic" font-size="20" font-weight="400"><tspan fill="#ecfaf4" font-weight="400">Which studies used </tspan><tspan fill="#ffda88" font-weight="700">your method</tspan><tspan fill="#ecfaf4" font-weight="400">?</tspan></text>
+  <text x="229" y="108" font-family="Georgia,serif" font-style="italic" font-size="20" font-weight="400"><tspan fill="#ecfaf4" font-weight="400">Which </tspan><tspan fill="#ffda88" font-weight="700">leading scholars</tspan><tspan fill="#ecfaf4" font-weight="400"> cited your paper?</tspan></text>
+  <text x="229" y="140" font-family="Georgia,serif" font-style="italic" font-size="20" font-weight="400"><tspan fill="#ecfaf4" font-weight="400">Which teams at </tspan><tspan fill="#ffda88" font-weight="700">major companies</tspan><tspan fill="#ecfaf4" font-weight="400"> or </tspan><tspan fill="#ffda88" font-weight="700">top universities</tspan><tspan fill="#ecfaf4" font-weight="400"> cited it?</tspan></text>
 </svg>
