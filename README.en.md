@@ -2,6 +2,9 @@
 
 ![See your impact. Who cites your paper? What do they say? Which studies used your method? Which leading scholars cited your paper? Which teams at major companies or top universities cited it?](docs/intro-en.svg)
 
+> [!TIP]
+> Use this citation evidence to strengthen your grant proposal.
+
 <a name="quick-start"></a>
 <table>
 <tr>
@@ -28,3 +31,7 @@
 [How CiteTree retrieves citations and verifies passages](docs/guide.md#analyze-citations)
 
 ![ImageSentinel report showing the highlighted citation alongside the original passage on page 3](docs/citation-evidence.png)
+
+## 📮 Contact
+
+Email　`ruima AT pku.edu.cn`

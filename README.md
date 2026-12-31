@@ -2,6 +2,9 @@
 
 ![告诉你，你有多牛！谁引用了你的论文？他们怎么评价你的工作？ 哪些研究沿用了你的方法？ 哪些学术大佬引用了你的论文？ 哪些大厂或知名高校的研究团队引用了你的论文？](docs/intro-zh.svg)
 
+> [!TIP]
+> 让这些引用证据为你的基金本子背书。
+
 <a name="快速开始"></a>
 <table>
 <tr>
@@ -28,3 +31,7 @@
 [了解引用检索与原文核验流程](docs/guide.md#analyze-citations)
 
 ![ImageSentinel 报告展示高亮引文及其在论文第 3 页的位置](docs/citation-evidence.png)
+
+## 📮 联系方式
+
+邮箱　`ruima AT pku.edu.cn`
