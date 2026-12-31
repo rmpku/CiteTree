@@ -6,10 +6,79 @@ import os
 from pathlib import Path
 import subprocess
 import tempfile
+import threading
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
 from citetree import runtime, server
+
+
+class BrowserTabTests(unittest.TestCase):
+    def setUp(self):
+        self.clock = 10
+        self.a, self.b = "a" * 32, "b" * 32
+        self.jobs = SimpleNamespace(active={}, inventory=SimpleNamespace(active={}))
+        project = SimpleNamespace(lock=threading.RLock(), groups={"queue": self.jobs})
+        for ctx in (
+            patch.object(server, "projects", project, create=True),
+            patch.object(server.time, "monotonic", side_effect=lambda: self.clock),
+        ):
+            ctx.start()
+            self.addCleanup(ctx.stop)
+        self.tabs = server.BrowserTabs()
+
+    def test_last_tab_only_and_refresh(self):
+        self.assertFalse(self.tabs.should_stop())
+        self.tabs.update(self.a, "open")
+        self.tabs.update(self.a, "close")
+        self.clock += 4
+        self.assertFalse(self.tabs.should_stop())
+        self.tabs.update(self.b, "open")
+        self.clock += 10
+        self.assertFalse(self.tabs.should_stop())
+        self.tabs.update(self.b, "close")
+        self.tabs.update(self.b, "open")  # Late delivery of a pre-close heartbeat.
+        self.clock += 5
+        self.assertTrue(self.tabs.should_stop())
+        self.assertFalse(self.tabs.begin_request())
+
+    def test_multiple_tabs_and_active_work(self):
+        self.tabs.update(self.a, "open")
+        self.tabs.update(self.b, "open")
+        self.tabs.update(self.a, "close")
+        self.clock += 6
+        self.assertFalse(self.tabs.should_stop())
+        self.assertTrue(self.tabs.begin_request())
+        self.tabs.update(self.b, "close")
+        self.clock += 6
+        self.assertFalse(self.tabs.should_stop())
+        self.jobs.inventory.active["list"] = True
+        self.tabs.end_request()
+        self.assertFalse(self.tabs.should_stop())
+        self.jobs.inventory.active.clear()
+        self.jobs.active["report"] = True
+        self.assertFalse(self.tabs.should_stop())
+        self.jobs.active.clear()
+        self.assertTrue(self.tabs.should_stop())
+
+    def test_crash_fallback_and_heartbeat(self):
+        self.tabs.update(self.a, "open")
+        self.clock += 120
+        self.tabs.update(self.a, "open")
+        self.clock += 120
+        self.assertFalse(self.tabs.should_stop())
+        self.clock += 61
+        self.assertFalse(self.tabs.should_stop())
+        self.clock += 5
+        self.assertTrue(self.tabs.should_stop())
+
+    def test_reject_bad_events(self):
+        for token, event in [("invalid", "close"), (self.a, "quit"), (None, "open")]:
+            with self.assertRaises(ValueError):
+                self.tabs.update(token, event)
+        self.clock += 500
+        self.assertFalse(self.tabs.should_stop())
 
 
 class LauncherVersionTests(unittest.TestCase):

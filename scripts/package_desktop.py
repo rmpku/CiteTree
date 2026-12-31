@@ -50,7 +50,7 @@ def main():
             bundle = dist / "CiteTree.app"
             plist = bundle / "Contents/Info.plist"
             info = plistlib.loads(plist.read_bytes())
-            info.update(CFBundleVersion=VERSION, CFBundleShortVersionString=VERSION)
+            info.update(CFBundleVersion=VERSION, CFBundleShortVersionString=VERSION, LSUIElement=True)
             plist.write_bytes(plistlib.dumps(info))
             # Changing Info.plist invalidates the outer ad-hoc signature.
             subprocess.run(["codesign", "--force", "--sign", "-", str(bundle)], check=True)

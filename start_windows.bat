@@ -20,8 +20,8 @@ if not exist "citetree\VERSION" goto incomplete
 set /p "CT_VERSION="<"citetree\VERSION"
 "%SystemRoot%\System32\curl.exe" -q --noproxy "*" -fs --max-time 3 "%URL%/version/%CT_VERSION%" >nul
 if errorlevel 1 (
-    echo CiteTree v%CT_VERSION% cannot reuse the running version. Finish tasks, quit the previous CiteTree controller or source launcher, then reopen this version.
-    echo Closing the browser alone is not enough.
+    echo CiteTree v%CT_VERSION% cannot reuse the running version. Finish tasks and close all previous CiteTree tabs.
+    echo If the old controller is visible, click Quit. Wait a few seconds, then reopen this version.
     goto failed
 )
 echo CiteTree is already running. Open %URL% if the browser does not appear.

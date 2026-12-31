@@ -1239,3 +1239,4 @@ dialog.wide.report-dialog {width:min(96%,1220px);max-height:94vh}
 .setup-tools #copy-check {margin-left:auto}
 .setup #manual-copy {min-height:142px;font:13px/1.4 monospace}
 @media(max-width:960px){.brand .build-version{display:none}}
+.setup-releases {margin-right:auto;font-size:14px}

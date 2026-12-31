@@ -20,9 +20,11 @@ Choose a [release bundle](https://github.com/rmpku/CiteTree/releases/latest) mat
 | macOS on Apple silicon (arm64) or Intel (x86_64) | `CiteTree.app` from the matching ZIP |
 | Linux x86_64 with a graphical desktop | Extract the tar.gz and launch `CiteTree/CiteTree`. Built on Ubuntu 22.04. |
 
-The controller opens the local workspace in your default browser. Use **Open CiteTree** to return to it. The controller and **Models** display the running version. If another version is running, finish its tasks and click **Quit** in the old controller or stop its source launcher. Closing the browser alone leaves the service running. Reopen the new version after quitting. The launcher can reuse a service of the same version. Stop active tasks before quitting. Codex CLI and API credentials are separate and optional.
+Open CiteTree to launch the workspace directly in your default browser. No separate control window is needed. Open CiteTree again to return to the workspace. Codex CLI and API credentials are separate and optional.
 
-Use **Check releases** to see new versions. Quit the old app and extract a new copy to update. No automatic replacement or background update checks occur. Keep your projects outside the app folder. Desktop previews are not Apple-notarized or signed by a Windows publisher. Compare the SHA-256 digest with the release checksums before opening a download.
+Close all CiteTree workspace tabs to quit. The local service waits about five seconds to allow refreshes. If a task is running, it waits for work to finish. Switching tabs or minimizing the browser does not request shutdown. If the browser crashes or cannot send a close notice, the service waits about three minutes without a tab signal. A suspended tab may need to be reopened. Session-only API settings are cleared when the service exits.
+
+Use **Models → Check releases** to see new versions. Before updating, finish active tasks and close the workspace tabs. If you are upgrading from an earlier version with a controller window, click **Quit** there. Then extract and open the new copy. No automatic replacement or background update checks occur. Keep your projects outside the app folder. Desktop previews are not Apple-notarized or signed by a Windows publisher. Compare the SHA-256 digest with the release checksums before opening a download.
 
 ### Source bundle
 
@@ -31,7 +33,7 @@ Use **Check releases** to see new versions. Quit the old app and extract a new c
 - **Windows** — Double-click **start_windows.bat**. The first launch creates a private environment in the project folder and downloads the required packages. If the launcher cannot find a runtime, install [Python for Windows](https://www.python.org/downloads/windows/) (3.12 recommended) and reopen **start_windows.bat**.
 - **macOS** — Double-click **start_mac.command**. It reopens CiteTree if it is already running. On first use, it looks for a compatible runtime, including Anaconda, and uses an existing installation if all dependencies are available. Otherwise it creates a project-local environment and downloads the required packages. If prompted, install [Python for macOS](https://www.python.org/downloads/macos/) (3.12 recommended), then double-click the launcher again.
 
-Keep the launcher window open. If your browser does not open automatically, visit [CiteTree on this computer](http://127.0.0.1:18763/). Restart the service after moving the folder. Recreate the local environment if the launcher still points to the old location.
+For a source launch, keep the terminal open while working. Closing the last workspace tab also stops the source service after tasks finish. If your browser does not open automatically, visit [CiteTree on this computer](http://127.0.0.1:18763/). Restart the service after moving the folder. Recreate the local environment if the launcher still points to the old location.
 
 Chinese is the default. Select **English** in the top right. The browser remembers your choice. Try the [sample report](http://127.0.0.1:18763/#report) before submitting a paper. All names, papers, quotations, and counts in this example are fictional.
 
@@ -69,7 +71,7 @@ On macOS, CiteTree checks standalone installations first, then looks inside Code
 
 ### If Codex is missing on Mac
 
-1. Check the version in **Models**. If it differs from the download, quit the previous controller and open the new copy.
+1. Check the version in **Models**. If it differs from the download, close all workspace tabs and quit any older controller, then open the new copy.
 2. Select **Choose Codex app…** and select **Codex.app** or **ChatGPT.app** in the Mac file picker. CiteTree verifies the OpenAI signature on the bundled CLI before running it. A failed selection leaves the previous configuration unchanged. The selection applies to this local service until you choose **Use automatic detection** or quit.
 3. If the app has no supported CLI, update the app or install [Codex CLI](https://developers.openai.com/codex/cli/) separately. If verification fails, reinstall from the official source. For a sign-in warning, sign in to the CLI and choose **Check again**.
 4. **Copy diagnostics** copies the app and CLI versions, platform, detection source and status codes. It omits personal paths, account details, credentials and papers. You decide whether to share the text.

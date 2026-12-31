@@ -1,4 +1,4 @@
-import base64, io, json, os, platform, re, subprocess, sys, tempfile, threading, webbrowser
+import base64, io, json, os, platform, re, subprocess, sys, tempfile, threading, time, webbrowser
 from pathlib import Path
 from http.server import SimpleHTTPRequestHandler
 from citetree.workspace import Queue, search, analysis_settings, DEFAULT_MODEL, DEFAULT_EFFORT
@@ -587,6 +587,67 @@ def submit_analysis(data, lists, reports):
     return result
 
 
+class BrowserTabs:
+    """Keep the local service alive while a workspace tab or a task needs it."""
+
+    GRACE = 5
+    STALE = 180
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.live = {}
+        self.closed = {}
+        self.empty_since = None
+        self.pending = 0
+        self.stopping = False
+
+    def update(self, token, event):
+        if not isinstance(token, str) or not re.fullmatch(r"[0-9a-f]{32}", token):
+            raise ValueError("Invalid tab ID")
+        if event not in ("open", "close"):
+            raise ValueError("Invalid tab event")
+        with self.lock:
+            now = time.monotonic()
+            if event == "close":
+                self.live.pop(token, None)
+                # A late heartbeat must not resurrect a tab after pagehide.
+                self.closed[token] = now
+                if not self.live and (self.empty_since is None or self.empty_since > now):
+                    self.empty_since = now
+            elif token not in self.closed:
+                self.live[token] = now
+                self.empty_since = None
+
+    def begin_request(self):
+        # A submission may be creating a project before it appears in the task list.
+        with self.lock:
+            if self.stopping:
+                return False
+            self.pending += 1
+            return True
+
+    def end_request(self):
+        with self.lock:
+            self.pending -= 1
+
+    def should_stop(self):
+        with self.lock:
+            now = time.monotonic()
+            for tabs in (self.live, self.closed):
+                for token, last_seen in list(tabs.items()):
+                    if now - last_seen >= self.STALE:
+                        del tabs[token]
+                        if tabs is self.live and not self.live:
+                            self.empty_since = now
+            if self.live or self.pending or self.empty_since is None or now - self.empty_since < self.GRACE:
+                return False
+            with projects.lock:
+                if any(q.active or q.inventory.active for q in projects.groups.values()):
+                    return False
+            self.stopping = True
+            return True
+
+
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args):
         super().__init__(*args, directory=str(ROOT / "web"))
@@ -643,6 +704,7 @@ class Handler(SimpleHTTPRequestHandler):
             or self.headers.get("Host") != URL[7:]
             or self.path
             not in (
+                "/tab",
                 "/check-runtime",
                 "/test-connection",
                 "/word",
@@ -663,8 +725,22 @@ class Handler(SimpleHTTPRequestHandler):
             )
         ):
             return self.send_error(403)
+        if not self.server.tabs.begin_request():
+            return self.reply({"error": "CiteTree is closing"}, 503)
+        try:
+            self.handle_post()
+        finally:
+            self.server.tabs.end_request()
+
+    def handle_post(self):
         try:
             n = int(self.headers["Content-Length"])
+            if self.path == "/tab":
+                if self.headers.get_content_type() != "application/json" or not 0 < n <= 256:
+                    return self.send_error(400)
+                data = json.loads(self.rfile.read(n))
+                self.server.tabs.update(data.get("tab"), data.get("event"))
+                return self.reply({"ok": True})
             if not 0 < n <= 100000000:
                 raise ValueError("文件过大 / File too large")
             if self.path in ("/check-runtime", "/test-connection"):
@@ -727,15 +803,15 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def open_homepage():
-    if sys.platform == "darwin":
-        if subprocess.run(["/usr/bin/open", URL]).returncode == 0:
-            return
     try:
+        if sys.platform == "darwin" and subprocess.run(["/usr/bin/open", URL]).returncode == 0:
+            return True
         if webbrowser.open(URL):
-            return
+            return True
     except (OSError, webbrowser.Error):
         pass
     print(f"Open {URL} in your browser.", flush=True)
+    return False
 
 
 def check_running_version():
@@ -760,9 +836,8 @@ def check_running_version():
         label = "an older or unverified version"
     sys.exit(
         f"CiteTree v{VERSION} cannot start while {label} is running.\n\n"
-        "Finish active tasks, then click Quit in the previous CiteTree controller "
-        "or stop the previous source launcher. Closing the browser alone does not stop it. "
-        "Open this version again afterwards."
+        "Finish active tasks and close the previous CiteTree tabs. "
+        "If the old controller is visible, click Quit. Wait a few seconds, then reopen this version."
     )
 
 
@@ -777,6 +852,7 @@ def create_server():
         check_running_version()
         print(f"CiteTree is already running at {URL} (v{VERSION})", flush=True)
         return None
+    server.tabs = BrowserTabs()
     jobs = Queue(analyze, read_pdf)
     jobs.synthesize = infer
     inventories = Inventory(jobs.root)
@@ -785,12 +861,32 @@ def create_server():
     return server
 
 
+def serve(host, *, launch=None, verify=None):
+    if launch:
+        # Avoid a stranded background process if the browser never opens the page.
+        host.tabs.empty_since = time.monotonic() + host.tabs.STALE
+    worker = threading.Thread(target=host.serve_forever, daemon=True)
+    worker.start()
+    try:
+        if verify:
+            verify()
+            return
+        if launch:
+            launch()
+        while worker.is_alive():
+            worker.join(0.25)
+            if host.tabs.should_stop():
+                break
+    finally:
+        host.shutdown()
+        host.server_close()
+        worker.join()
+
+
 def main():
     server = create_server()
     if server is None:
         open_homepage()
         return
     print(URL, flush=True)
-    if "--open" in sys.argv:
-        open_homepage()
-    server.serve_forever()
+    serve(server, launch=open_homepage if "--open" in sys.argv else None)

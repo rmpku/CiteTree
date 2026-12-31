@@ -1,3 +1,27 @@
+// A document gets a fresh identity on each visit, including back/forward restores.
+if (!offline) {
+  let tab, heartbeat
+  function signalTab(event) {
+    const payload = JSON.stringify({tab, event})
+    if (event === 'close' && navigator.sendBeacon?.('/tab', new Blob([payload], {type:'application/json'}))) return
+    fetch('/tab', {method:'POST', headers:{'Content-Type':'application/json'}, body:payload,
+      keepalive:true}).catch(()=>{})
+  }
+  function joinWorkspace() {
+    if (tab) return
+    tab = Array.from(crypto.getRandomValues(new Uint8Array(16)), b=>b.toString(16).padStart(2,'0')).join('')
+    signalTab('open')
+    heartbeat = setInterval(()=>signalTab('open'), 30000)
+  }
+  addEventListener('pagehide', () => {
+    clearInterval(heartbeat)
+    if (tab) signalTab('close')
+    tab = null
+  })
+  addEventListener('pageshow', joinWorkspace)
+  joinWorkspace()
+}
+
 function renderTasks() {
   document.documentElement.lang = en ? 'en' : 'zh-CN'
   document.title = t('任务与报告','Tasks & reports') + ' · CiteTree'
@@ -132,7 +156,7 @@ async function settings(first = false) {
     </div>
     <div class="setup-test"><button class="outline" id="probe">${t('测试连接','Test connection')}</button><strong role="status" id="connection"></strong></div>
     <p class="small">${t('点击测试会向所选模型发送一条固定请求，可能消耗额度。不会发送论文。仅生成引用清单无需模型。','Testing sends a fixed prompt to the selected model and may use credits. No papers are sent. Citation lists need no model.')}</p>
-    <div class="setup-actions">${first ? button(t('稍后设置','Set up later'),'dlg.close()','link') : ''}
+    <div class="setup-actions"><a class="link setup-releases" href="https://github.com/rmpku/CiteTree/releases/latest" target="_blank" rel="noopener noreferrer">${t('查看更新','Check releases')} ↗</a>${first ? button(t('稍后设置','Set up later'),'dlg.close()','link') : ''}
     <button class="primary" id="save-model">${first ? t('开始引用分析','Start analysis') : t('保存设置','Save settings')}</button></div>
   </div>`)
   const panel = dlg.querySelector('.setup')

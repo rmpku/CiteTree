@@ -20,7 +20,7 @@ if /usr/bin/curl --noproxy '*' -fs --max-time 2 "$url/" | /usr/bin/grep -q '<tit
    /usr/bin/curl --noproxy '*' -fs --max-time 2 "$url/models" | /usr/bin/grep -q '"Codex"'; then
   version=$(<citetree/VERSION)
   /usr/bin/curl --noproxy '*' -fs --max-time 3 "$url/version/$version" >/dev/null ||
-    fail "CiteTree v$version cannot reuse the running version. Finish tasks, quit the previous CiteTree controller or source launcher, then reopen this version. Closing the browser alone is not enough."
+    fail "CiteTree v$version cannot reuse the running version. Finish tasks and close all previous CiteTree tabs. If the old controller is visible, click Quit. Wait a few seconds, then reopen this version."
   print -- "CiteTree is already running at $url (v$version)"
   /usr/bin/open "$url" || fail "Open $url in your browser."
   exit 0

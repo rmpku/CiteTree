@@ -1,14 +1,9 @@
-"""Small desktop controller for the local CiteTree server and browser UI."""
+"""Open the browser workspace without a separate controller window."""
+import json
 import os
 import sys
-import threading
-import tkinter as tk
-from tkinter import messagebox, ttk
 from pathlib import Path
 from urllib.request import Request, urlopen
-import webbrowser
-
-RELEASES = "https://github.com/rmpku/CiteTree/releases/latest"
 
 
 def prepare_runtime():
@@ -42,6 +37,12 @@ def verify(app):
             if marker not in response.read():
                 raise RuntimeError(path)
     app.check_running_version()
+    for event in ("open", "close"):
+        data = json.dumps({"tab": "a" * 32, "event": event}).encode()
+        request = Request(app.URL + "/tab", data, {"Origin": app.URL, "Content-Type": "application/json"})
+        with urlopen(request, timeout=5) as response:
+            if response.status != 200:
+                raise RuntimeError("Tab tracking unavailable")
     check = Request(
         app.URL + "/check-runtime", b"{}", {"Origin": app.URL, "Content-Type": "application/json"}
     )
@@ -55,61 +56,43 @@ def verify(app):
             raise RuntimeError(path)
 
 
+def show_error(error):
+    # A desktop dialog is only needed when the browser cannot show the problem.
+    import tkinter as tk
+    from tkinter import messagebox
+
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        messagebox.showerror("CiteTree", str(error), parent=root)
+    finally:
+        root.destroy()
+
+
 def main():
     prepare_runtime()
     test = "--smoke-test" in sys.argv
-    root = tk.Tk()
-    root.withdraw()
-    root.title("CiteTree")
     try:
         from citetree import server as app
-        root.title("CiteTree v" + app.VERSION)
+
+        def launch():
+            if not app.open_homepage():
+                show_error(f"Could not open your browser. Open {app.URL} within three minutes.")
+
         host = app.create_server()
         if host is None:
             if test:
                 raise RuntimeError("Test requires a free port")
-            app.open_homepage()
+            launch()
             return
-        worker = threading.Thread(target=host.serve_forever, daemon=True)
-        worker.start()
-        try:
-            def close():
-                with app.projects.lock:
-                    busy = any(q.active or q.inventory.active for q in app.projects.groups.values())
-                if busy:
-                    messagebox.showinfo("CiteTree", "Wait for active tasks to finish or stop them in Tasks & reports.")
-                    return
-                root.quit()
-
-            pane = ttk.Frame(root, padding=24)
-            pane.pack(fill="both", expand=True)
-            ttk.Label(pane, text="CiteTree v" + app.VERSION, font=("Helvetica", 23, "bold")).pack(anchor="w")
-            ttk.Label(pane, text="Local analysis  ·  " + app.URL).pack(anchor="w", pady=(6,16))
-            ttk.Button(pane, text="Open CiteTree", command=app.open_homepage).pack(fill="x")
-            ttk.Button(pane, text="Check releases", command=lambda: webbrowser.open(RELEASES)).pack(fill="x", pady=6)
-            ttk.Button(pane, text="Quit", command=close).pack(fill="x")
-            root.protocol("WM_DELETE_WINDOW", close)
-            root.resizable(False, False)
-            root.deiconify()
-            if test:
-                root.update()
-                verify(app)
-                return
-            root.after(150, app.open_homepage)
-            root.mainloop()
-        finally:
-            host.shutdown()
-            host.server_close()
-            worker.join()
+        app.serve(host, launch=launch if not test else None, verify=(lambda: verify(app)) if test else None)
     except (Exception, SystemExit) as exc:
         if test:
             import traceback
             Path("smoke-failure.txt").write_text(traceback.format_exc(), encoding="utf-8")
-            return 1
-        messagebox.showerror("CiteTree", f"Unable to start CiteTree.\n{exc}")
+        else:
+            show_error(exc)
         return 1
-    finally:
-        root.destroy()
 
 
 if __name__ == "__main__":
