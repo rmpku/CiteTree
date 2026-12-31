@@ -28,6 +28,9 @@ Unzip the [download](https://github.com/rmpku/CiteTree/archive/refs/heads/main.z
 | `start_windows.bat` | `start_mac.command` |
 
 > [!IMPORTANT]
+> **Windows protected your PC?** Extract the ZIP first. In a SmartScreen warning, select **More info** and check the filename and source. Choose **Run anyway** only if offered and you trust the file. Stop if Windows detects malware or an organization blocks the app. [Windows troubleshooting](docs/guide.md#windows-startup)
+
+> [!IMPORTANT]
 > **First launch blocked on Mac?** If macOS cannot verify the developer after you double-click `start_mac.command`, first confirm that you trust the download. Go to **System Settings → Privacy & Security → Security**, find the launcher, choose **Open Anyway**, and authenticate if prompted. If the option is missing, try opening the launcher again and return to Settings. [Apple Support](https://support.apple.com/en-us/guide/mac-help/mh40616/mac)
 
 1. **🌐 Choose a language.** CiteTree opens in Chinese. Select **English** at the top right to switch.

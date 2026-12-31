@@ -15,6 +15,20 @@ Chinese is the default. Select **English** in the top right. The browser remembe
 
 ![Citation trends and sentiment in the sample report](overview.png)
 
+### Windows startup
+
+1. Choose **Extract All** in File Explorer. Open the extracted folder, then double-click **start_windows.bat**. Keep the window open during setup.
+2. If Microsoft Defender SmartScreen says **Windows protected your PC**, choose **More info**. Check that the file is `start_windows.bat` from the [CiteTree repository](https://github.com/rmpku/CiteTree). Select **Run anyway** only if that option is available and you trust the download.
+3. If Windows reports malware, Smart App Control blocks execution, or an administrator restricts the file, stop. Do not disable security protections. For a managed device, contact your administrator. See [Microsoft's SmartScreen guidance](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/publish-first-app) and [Smart App Control FAQ](https://support.microsoft.com/en-gb/windows/security/threat-malware-protection/smart-app-control-frequently-asked-questions).
+
+| Symptom | What to do |
+| --- | --- |
+| No browser window | Wait for setup to finish, then open [the local homepage](http://127.0.0.1:18763/). Keep the first launcher window open. Double-clicking again reopens the running service. |
+| No compatible runtime | The launcher checks the Python launcher, PATH, common user installations, and Anaconda or Miniconda. Install [Python 3.12](https://www.python.org/downloads/windows/) if needed and reopen the launcher. |
+| Old or incomplete environment | If the Python executable in `.venv` is missing or incompatible, CiteTree keeps that folder and tries `.venv-citetree`. If both are unusable, extract a fresh copy into a new writable folder. |
+| Installation failed | Check the network connection and folder permissions. Retry after correcting the reported error. The launcher can restore a missing package installer. |
+| Port 18763 unavailable | Check which program is using the port. Close it only if you recognize it and can safely stop it, then try again. |
+
 ### If macOS blocks the first launch
 
 If macOS cannot verify the developer, continue only if you trust the source of the download. If macOS reports malware or a damaged file, stop instead.

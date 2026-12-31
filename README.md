@@ -28,6 +28,9 @@
 | `start_windows.bat` | `start_mac.command` |
 
 > [!IMPORTANT]
+> **Windows 首次打开被拦截？** 请先完整解压 ZIP。若 SmartScreen 提示「Windows 已保护你的电脑」，点击 **更多信息**，核对文件名和来源。仅在确认可信且系统提供选项时，点击 **仍要运行**。若提示恶意软件或被组织策略阻止，请停止操作。[详细说明（英文）](docs/guide.md#windows-startup)
+
+> [!IMPORTANT]
 > **Mac 首次打开被拦截？** 如果双击 `start_mac.command` 后提示无法验证开发者，请先确认文件来源可信，再前往 **系统设置 → 隐私与安全 → 安全性**，找到该文件，按提示选择 **仍要打开** 并验证身份。若没有看到该选项，请再次双击启动文件后返回设置。[Apple 官方说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)
 
 1. **🌐 选择语言**　界面默认中文，点击右上角的 **English** 可切换到英文。
