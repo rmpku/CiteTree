@@ -1,33 +1,35 @@
-# 🌳 CiteTree
+# 🌳 CiteTree · 论文引用分析
 
-**Who cites your work, and what do they say?** Find the researchers and institutions behind a citation, then jump to the exact passage.
+🌐 **简体中文** · [English](README.en.md)
 
-[⬇️ **Download CiteTree**](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)　·　[📖 User guide](docs/guide.md)　·　[🚀 Quick start](#quick-start)
+**哪些学者和机构引用了你的论文？他们是怎么评价的？** 从引用趋势和机构分布出发，点开感兴趣的论文，就能回到原文查看上下文。
 
-![Fictional report showing citation trends, research topics, and citing institutions](docs/report-preview.png)
+[⬇️ **下载 CiteTree**](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)　·　[📖 使用指南（英文）](docs/guide.md)　·　[🚀 快速开始](#快速开始)
 
-*Sample dashboard with fictional data.*
+![示例报告展示他引趋势、评价倾向、研究主题和机构分布](docs/report-preview.png)
 
-## 🔎 From citation to evidence
+*上图使用虚拟数据。*
 
-The report pairs the **highlighted passage** with the **original PDF page**, so you can check the wording and see which references the authors cite together.
+## 🔎 核对引用原文
 
-![ImageSentinel report showing the highlighted citation alongside the original passage on page 3](docs/citation-evidence.png)
+报告将**高亮引文**与 **PDF 原文**放在一起，并标明页码，方便你核对措辞，看看作者在同一句话里还引用了哪些研究。
+
+![ImageSentinel 报告展示高亮引文及其在论文第 3 页的位置](docs/citation-evidence.png)
 
 > [!TIP]
-> **Writing a grant proposal?** Use a verified excerpt and its page number to illustrate how other researchers discuss your work. When a sentence cites several papers, check which claim applies to yours before quoting it.
+> **撰写基金申请书时**，可用核实过的引文和页码说明同行如何使用或评价你的研究成果。如果一句话同时引用了多篇论文，请先确认哪些评价适用于你的工作。
 
-## Quick start
+## 快速开始
 
-Unzip the [download](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip) and double-click the launcher for your system. [First-time setup](docs/guide.md#setup)
+[下载并解压项目](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)，双击对应系统的启动文件。首次使用请参阅[安装说明（英文）](docs/guide.md#setup)。
 
 | 🪟 Windows | 🍎 macOS |
 | :--- | :--- |
 | `start_windows.bat` | `start_mac.command` |
 
-1. **🌐 Choose a language.** CiteTree opens in Chinese. Select **English** at the top right to switch.
-2. **🔍 Find your papers.** Select **Start analysis** and enter a title, DOI, or Google Scholar profile.
-3. **⚙️ Choose a model.** Use your signed-in **Codex CLI** or a **compatible API**. For a citation list only, clear **External citation analysis**.
-4. **📊 Review the results.** Open **Tasks & reports** to check quotations and export your report.
+1. **🌐 选择语言**　界面默认中文，点击右上角的 **English** 可切换到英文。
+2. **🔍 查找论文**　点击「开始引用分析」，输入论文题名、DOI 或 Google 学术个人主页链接。
+3. **⚙️ 选择模型**　使用本机已登录的 **Codex CLI** 或已配置的**兼容 API**。只需要引用清单时，取消勾选「他引分析」即可。
+4. **📊 查看结果**　在「任务与报告」中打开完整报告，核对引文并导出。
 
-**Privacy** · Citation analysis sends relevant paper text to the selected model. A citation list requires no model.
+**隐私提示**　开启他引分析会将相关论文文本发送给所选模型。仅生成引用清单无需调用模型。

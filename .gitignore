@@ -29,6 +29,7 @@ reports/
 !/web/
 !/.gitignore
 !/README.md
+!/README.en.md
 !/citetree/__init__.py
 !/citetree/dimensions.py
 !/citetree/discovery.py
