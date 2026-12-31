@@ -4,7 +4,7 @@
 
 **谁引用了你的论文？他们怎么评价你的工作？** CiteTree 是一款在本机运行的论文引用分析工具。它用 OpenAlex 检索施引论文，区分自引与他引，按学者、机构和企业整理引用，并定位 PDF 中的原句与页码。
 
-[▶ **在线体验**](https://rmpku.github.io/CiteTree/demo/)　·　[⬇️ 下载本地版](https://github.com/rmpku/CiteTree/releases/latest)　·　[🌐 项目官网](https://rmpku.github.io/CiteTree/)　·　[📖 使用指南](docs/guide.md)　·　[🚀 快速开始](#快速开始)
+[▶ **在线体验**](https://rmpku.github.io/CiteTree/demo/)　·　[⬇️ 下载本地版](https://github.com/rmpku/CiteTree/releases/latest)　·　[🌐 项目官网](https://rmpku.github.io/CiteTree/)　·　[📖 使用指南](docs/guide.md)　·　[🚀 快速开始](#快速开始) · [Harness 设计](HARNESS.md)
 
 ![示例报告展示他引趋势、评价倾向、研究主题和机构分布](docs/report-preview.png)
 
@@ -27,7 +27,7 @@
 
 [Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple 芯片](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
 
-**源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)，解压后双击 Windows 的 `start_windows.bat` 或 macOS 的 `start_mac.command`。[安装说明](docs/guide.md#setup)
+**源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)，解压后双击 Windows 的 `start_windows.bat` 或 macOS 的 `start_mac.command`。[安装说明](docs/guide.md#setup)　[交给本地 Agent 启动](AGENT-START.md)
 
 > [!IMPORTANT]
 > **Windows 首次打开被拦截？** 请先完整解压 ZIP。若 SmartScreen 提示「Windows 已保护你的电脑」，点击 **更多信息**，核对文件名和来源。仅在确认可信且系统提供选项时，点击 **仍要运行**。若提示恶意软件或被组织策略阻止，请停止操作。[详细说明](docs/guide.md#windows-startup)
@@ -37,7 +37,7 @@
 
 1. **🌐 选择语言**　界面默认中文，点击右上角的 **English** 可切换到英文。
 2. **🔍 查找论文**　点击「开始引用分析」，输入论文题名、DOI 或 Google 学术个人主页链接。
-3. **⚙️ 选择模型**　首次启动自动检查 **Codex CLI** 和登录状态，也可临时配置**兼容 API**。在「模型设置」点击「测试连接」才会发送测试请求，可能消耗额度。只需引用清单时可跳过设置，取消勾选「他引分析」。
+3. **选择分析范围**　仅生成清单、清单加作者统计、或同时分析正文。前两种无需模型。可在任务页仅补查专家，预览并按需复制匿名筛查摘要。
 4. **📊 查看结果**　在「任务与报告」中打开完整报告，核对引文并导出。
 
 **隐私提示**　开启他引分析会将相关论文文本发送给所选模型。仅生成引用清单无需调用模型。

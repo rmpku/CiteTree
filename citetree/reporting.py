@@ -8,7 +8,11 @@ from citetree import dimensions
 
 
 def settings(data):
-    mode = data.get("reportMode", "paper") if data.get("fullText") is True else "paper"
+    mode = (
+        data.get("reportMode", "paper")
+        if data.get("fullText") is True or data.get("authorStats") is True
+        else "paper"
+    )
     name = data.get("reportAuthor", "")
     if mode not in ("paper", "author"):
         raise ValueError("报告模式无效 / Invalid report mode")
@@ -276,8 +280,10 @@ def evidence_rows(queue, job, scope=None, images=False, snap=None):
             yield dict(item, source=source, scope=i)
 
 
-def view(queue, job, key=None, en=False, images=False, *, snap=None, rev=None, preview=False):
-    options = dict(choices(job))
+def view(
+    queue, job, key=None, en=False, images=False, *, snap=None, rev=None, preview=False, all_scopes=False
+):
+    options = {"all": job["target"]} if all_scopes else dict(choices(job))
     key = next(iter(options)) if key is None else str(key)
     if key not in options:
         raise ValueError("报告不存在 / Invalid report")

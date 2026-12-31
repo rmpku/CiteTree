@@ -65,6 +65,7 @@ class Project:
                 papers=[{k: p.get(k, "") for k in ("title", "authors", "year", "doi")} for p in papers],
                 auto=bool(data["auto"]),
                 fullText=data.get("fullText") is True,
+                authorStats=data.get("authorStats") is True or data.get("fullText") is True,
                 minYear=data.get("minYear"),
                 maxYear=data.get("maxYear"),
                 model=data.get("model") if data.get("fullText") else None,
@@ -146,6 +147,7 @@ class Project:
                 insights.screen_authors(queue, job, snap, write_file, stop)
         except Exception as exc:
             self.log("初始作者筛查未完成", reason=type(exc).__name__)
+            job["notices"].append("作者筛查未完成 / Author screening incomplete")
 
     def prepare_reports(self, queue, job, stop, *, profiles=True):
         try:
@@ -184,6 +186,9 @@ class Project:
             dest = self.folder / "分析报告" / reporting.filename(job, value)
             result = reporting.view(queue, job, value, snap=snap)
             self.write_report(result, dest)
+            write_file(
+                dest.with_name(dest.stem + "-署名明细.csv"), "\ufeff" + result["insights"]["authorCSV"]
+            )
             caption = "作者汇总 · " + label if value == "author" else label
             links.append(
                 f'<li><a href="{dest.name}">{html.escape(caption)}</a> · 他引关系 {result["external"]}</li>'
@@ -212,15 +217,17 @@ class Project:
                 f"<h1>{esc(job['target'])}</h1><p>{timestamp()}　{esc(job['model'])}　{esc(job['state'])}</p>"
             )
             runtime = job.get("runtime") or {}
-            f.write(
-                f"<p>所选模型 {esc(job.get('modelId') or '默认')} · 推理强度 {esc(job.get('effort') or '默认')}<br>最近返回 {esc(runtime.get('modelId') or '未报告')} · 推理强度 {esc(runtime.get('effort') or '未报告')}</p>"
-            )
+            if not job.get("authorsOnly"):
+                f.write(
+                    f"<p>所选模型 {esc(job.get('modelId') or '默认')} · 推理强度 {esc(job.get('effort') or '默认')}<br>最近返回 {esc(runtime.get('modelId') or '未报告')} · 推理强度 {esc(runtime.get('effort') or '未报告')}</p>"
+                )
             if job.get("incomplete"):
                 f.write("<b>检索不完整，以下只包含当前已获取的记录。</b>")
-            f.write(
-                f"<p>处理进度 {job['done']} / {job['total']}　已分析 {job['analyzed']}　他引关系 {job['external']}　正向他引 {job['positive']}　全文不可用 {job['unavailable']}　失败 {job['failed']}</p>"
-            )
-            if "reused" in job:
+            if not job.get("authorsOnly"):
+                f.write(
+                    f"<p>处理进度 {job['done']} / {job['total']}　已分析 {job['analyzed']}　他引关系 {job['external']}　正向他引 {job['positive']}　全文不可用 {job['unavailable']}　失败 {job['failed']}</p>"
+                )
+            if "reused" in job and not job.get("authorsOnly"):
                 f.write(f'<p>PDF 新下载 {job["downloaded"]-job["reused"]} 次　复用已有文件 {job["reused"]} 次</p>')
             appendix = job.get("appendix")
             if len(job.get("targets", [])) > 1:

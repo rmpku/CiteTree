@@ -86,7 +86,7 @@ Open **Models** to set the default for new projects. You can change the model an
 
 - **Codex CLI** uses the account signed in on this computer. If it appears unavailable, check that the CLI is installed, signed in, and accessible to the launcher, then restart CiteTree. The CLI must support ephemeral sessions, a read-only sandbox, and ignoring user configuration.
 - **Compatible API** supports Chat Completions. Set the full endpoint in `CITE_URL`, the model or deployment ID in `CITE_MODEL`, and the credential in `CITE_KEY` before launching. Optional comma-separated lists in `CITE_MODELS` and `CITE_REASONING_EFFORTS` add choices. Only enable effort settings supported by your provider.
-- **Inventory only** needs no model. Clear **External citation analysis** on the confirmation page to skip full-text downloads and model calls.
+- **Inventory only** needs no model. Choose **Inventory only** on the confirmation page to skip full-text downloads and model calls.
 
 ## Find papers and build an inventory
 
@@ -129,3 +129,12 @@ Use the task card to open the project folder. Archiving moves the complete folde
 Searches may send titles, DOIs, author identifiers, and search terms to Crossref, Google Scholar, OpenAlex, and other sources. Optional integrations use `BRAVE_SEARCH_API_KEY`, `UNPAYWALL_EMAIL`, `S2_API_KEY`, and `CITETREE_GITHUB_TOKEN`. Keep credentials outside the repository.
 
 Analysis sends relevant text and bibliographic details to the chosen model provider, even when the client runs locally. Only submit material you have permission to share. Downloaded papers, extracted evidence, and reports can contain private information. Keep them outside source control.
+
+
+## Author screening
+
+**Inventory + authors** works without a model or full text. The online option looks up public author IDs and registries. Field discovery can send search terms, aliases, indexed topics and target titles to Wikidata and OpenAlex. Disable it to avoid those searches. Separate fields with commas, add a confirmed alias with `=` and exclusions with `!`. A limited result is a sample. Only an actual inventory byline contributes to author counts. A publication does not prove an honor or personal endorsement.
+
+Use **Screen authors** on a saved inventory to refresh metadata without reanalyzing text. Pending relationships appear separately. Export the current bylines as CSV or Word. **Screening summary** previews aggregate diagnostics locally. Hide counts before copying if needed. No data is sent by this action.
+
+For source launches see [the agent instructions](../AGENT-START.md). The local artifact `dist/CiteTree-source.zip` is distributed as `CiteTree.zip`. Before release, verify the version, identical SHA-256 values, and matching desktop assets and release links. Do not mix desktop and source versions.

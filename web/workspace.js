@@ -3,7 +3,7 @@ let step = 1,
   papers = [],
   hits = [],
   exclude = true,
-  fullText = true,
+  fullText = true, authorStats=true, authorOnline=true, fieldSearch=true,
   authorSummary = false, reportAuthor = null,
   discipline = '计算机', researchField = '计算机视觉',
   autoFetch = true,
@@ -291,6 +291,55 @@ function advance(n) {
   window.scrollTo(0, 0)
 }
 
+let screeningGroups=new Map()
+function screenOptions(online,fields){
+  return `<label class="check"><input id="authorNet" type="checkbox" ${online?'checked':''}>${t('联网补查公开作者资料与名录','Query public author profiles and directories')}</label>
+    <label class="check"><input id="fieldNet" type="checkbox" ${fields?'checked':''}>${t('按方向发现学者 · Wikidata 和 OpenAlex','Discover authors by field · Wikidata and OpenAlex')}</label>
+    <small id="queryPreview"></small>`
+}
+function bindScreenOptions(save){
+  const update=()=>{
+    const online=$('#authorNet').checked
+    $('#fieldNet').disabled=!online
+    const fields=online && $('#fieldNet').checked
+    if(save){authorOnline=online;fieldSearch=$('#fieldNet').checked}
+    $('#queryPreview').textContent=!online?t('仅用本地资料匹配作者','Only local author records'):t('按作者 ID 查询 OpenAlex，按需核对公开名录。','Look up OpenAlex IDs and public directories. ')+(fields?t('方向检索可发送原词、别名及相关代表作题名。可用“原词=英文名!排除词”限定含义。拟查方向　','Field queries can include terms, aliases and relevant paper titles. Use term=alias!exclusion. Fields  ')+[$('#discipline').value,$('#researchField').value].filter(Boolean).join(' / '):'')
+  }
+  for(const id of ['authorNet','fieldNet','discipline','researchField'])$('#'+id).addEventListener('input',update)
+  update()
+}
+function screenPanel(id){
+  const {list,reports}=screeningGroups.get(id), job=reports[0]||{}
+  modal(t('仅补查专家','Screen authors'),`<p>${t('使用清单修订','Inventory revision')} ${list.rev} · ${t('不下载论文或重新分析引文','No downloads or reanalysis')}</p>
+   <label>${t('专业','Discipline')}<input id="discipline" maxlength="120" value="${esc(job.discipline||'')}"></label>
+   <label>${t('方向 · 可用逗号分隔','Fields · comma separated')}<input id="researchField" maxlength="120" value="${esc(job.researchField||'')}"></label>
+   ${list.auto?screenOptions(true,true):t('仅本地匹配','Local only')}<div class="actions"><button id="doScreen" class="primary">${t('开始筛查','Start screening')}</button></div>`)
+  if(list.auto)bindScreenOptions(false)
+  $('#doScreen').onclick=async e=>{
+    e.target.disabled=true
+    try{
+      await post('screen-authors',{id,rev:list.rev,authorOnline:!!$('#authorNet')?.checked,fieldSearch:!!$('#fieldNet')?.checked,discipline:$('#discipline').value,researchField:$('#researchField').value})
+      dlg.close();loadTasks()
+    }catch(err){alert(err.message);e.target.disabled=false}
+  }
+}
+async function screenSummary(id){
+  try{
+    const data=id?await post('screen-summary',{id}):null
+    const labels={version:'程序版本',rules:'筛查规则',fieldRules:'方向规则',library:'共享库版本',mode:'执行模式',online:'联网补查',discovery:'方向检索',inventory:'清单修订',summary:'署名统计',authors:'作者数',credentials:'履历命中',high:'高影响力待核',works:'论文数',links:'关系数',quotes:'已核引文',pending:'待核',missingOrg:'缺机构',withEvidence:'有原文证据',indexOnly:'仅索引署名',coverage:'筛查范围',missingIds:'缺作者 ID 的署名',identityPending:'身份冲突',profiles:'匹配资料',identified:'候选作者',pendingProfiles:'资料待补',withoutText:'无可读全文',batches:'查询批次',cache:'缓存命中',received:'新查成功',unattempted:'未尝试',missing:'缺失原因',partial:'未返回',limited:'限流',timeout:'超时',failed:'失败',directions:'方向',number:'序号',state:'状态',resolution:'解析',queries:'有效查询',overlap:'清单交集'}
+    function describe(v){
+      if(!v || typeof v!=='object')return v
+      if(Array.isArray(v))return v.map(describe)
+      return Object.fromEntries(Object.entries(v).map(([k,x])=>[labels[k]||k,describe(x)]))
+    }
+    const text=t('未执行作者筛查','Author screening not run')
+    modal(t('筛查摘要预览','Preview diagnostics'),`<p>${t('仅本地预览，不自动上传。按项目去重，分组可重叠。','Local only. Unique project totals. Groups may overlap.')}</p><label class="check"><input type="checkbox" id="maskCounts">${t('隐藏分组计数','Hide group counts')}</label><textarea id="summaryText" style="height:320px" readonly></textarea><div class="actions"><button id="copyScreen" class="primary">${t('复制摘要','Copy summary')}</button></div>`)
+    const area=$('#summaryText')
+    function preview(){area.value=!data||data.mode==='not run'?text:JSON.stringify(en?data:describe(data),(k,v)=>$('#maskCounts').checked&&typeof v==='number'?'—':v,2)}
+    preview();$('#maskCounts').onchange=preview
+    $('#copyScreen').onclick=async e=>{area.select();try{await navigator.clipboard.writeText(area.value);e.target.textContent=t('已复制','Copied')}catch{area.focus();area.select()}}
+  }catch(err){alert(err.message)}
+}
 function review() {
   $('#body').innerHTML = `<form id="reviewForm" onsubmit="return false">
   <h3>${t('确认分析', 'Review analysis')}</h3>
@@ -303,15 +352,20 @@ function review() {
     </div>
   </div>
   <div class="auto-work optional-analysis">
-    <label class="check"><input type="checkbox" id="fullText" ${fullText?'checked':''}>${t('他引分析','External citation analysis')}</label>
-    <small>${!fullText?t('仅在项目中保存他引清单，不下载 PDF，也不调用模型。','Only save the inventory locally. No PDF downloads or model calls.'):t('报告附完整他引清单。','The report includes the full inventory. ')+(autoFetch?t('优先复用本地 PDF，缺失时按论文题名或 DOI 检索出版社、arXiv、GitHub 和公开网页。仅下载可公开访问的论文，未获取全文的记录保留在清单中。','Local PDFs are reused first. Missing papers are searched by title or DOI on publisher sites, arXiv, GitHub and the web. Only publicly accessible papers are downloaded. Unavailable papers remain in the inventory.'):t('勾选后仅将手动材料及代表作信息发送给所选模型，不自动下载 PDF。','Only supplied material and paper details go to the selected model. No PDF downloads.'))}</small>
-    ${fullText?`<div class="field-design">
+    <label>${t('分析范围','Analysis scope')}<select id="taskMode">
+      <option value="list" ${!authorStats?'selected':''}>${t('仅生成清单','Inventory only')}</option>
+      <option value="authors" ${authorStats&&!fullText?'selected':''}>${t('清单 + 作者统计','Inventory + authors')}</option>
+      <option value="full" ${fullText?'selected':''}>${t('清单 + 作者统计 + 正文分析','Inventory + authors + full text')}</option>
+    </select></label>
+    <small>${fullText?t('下载可公开获取的全文并分析引文。未配置模型时仍生成署名统计。','Analyze available texts. Author screening continues without a model.'):t('不下载论文，不调用模型。','No paper downloads or model calls.')}</small>
+    ${authorStats?`<div class="field-design">
       <strong>${t('分析方向','Research context')}</strong>
       <div class="fields">
         <label>${t('专业','Discipline')}<input id="discipline" maxlength="120" value="${esc(discipline)}"></label>
         <label>${t('研究领域','Research field')}<input id="researchField" maxlength="120" value="${esc(researchField)}"></label>
       </div>
       <small>${t('可修改或留空，多个方向用逗号分隔。用于匹配他引论文主题和综合解读，不限制检索范围。','Edit or clear these fields. Separate topics with commas. Used for topic matching and synthesis without limiting retrieval.')}</small>
+      ${autoFetch?screenOptions(authorOnline,fieldSearch):t('仅在本地匹配作者。','Local author matching only.')}
     </div><div class="report-mode">
       <strong>${t('报告方式','Report format')}</strong>
       <small>${t('默认每篇论文独立出报告，含对应他引清单、统计和证据。','Each paper gets a separate report with its own inventory, statistics and evidence.')}</small>
@@ -321,7 +375,7 @@ function review() {
         <small>${t('只汇总本次所选论文。相同他引论文去重，分别保留对每篇代表作的评价。','Only selected papers are included. Shared sources count once, with separate assessments for each target.')}</small>
         <label class="check"><input type="checkbox" id="confirmAuthor" ${authorSummary?'required':'disabled'}>${t('我确认所选论文均为该作者的作品','I confirm the author contributed to all selected papers')}</label>
       </div>
-    </div><div class="model-choice"></div><label class="check"><input type="checkbox" ${exclude?'checked':''} onchange="exclude=this.checked">${t('默认隐藏自引证据','Hide self-citations by default')}</label>`:''}
+    </div>${fullText?`<div class="model-choice"></div><label class="check"><input type="checkbox" ${exclude?'checked':''} onchange="exclude=this.checked">${t('默认隐藏自引证据','Hide self-citations by default')}</label>`:''}`:''}
   </div>
   <details class="manual-sources" ${!autoFetch||selected().some(p=>p.sources.length)?'open':''}>
   <summary>${t(autoFetch?'手动补充材料（可选）':'添加他引材料',autoFetch?'Add more sources (optional)':'Add citing papers')}</summary>
@@ -332,7 +386,8 @@ function review() {
   </details>
   <small>${!fullText?t('材料只登记文件名、年份和内容指纹，供后续核对。清单不保存正文，不调用模型。','Only file names, years and fingerprints are registered. No text is retained and no model is called.'):t('可读材料的题名、作者、必要的作者标识和机构信息以及正文将发送给所选模型。匹配到至少两条他引原文时，每篇代表作还会调用一次模型做综合解读。耗时和费用随篇数增加。','Titles, authors, relevant identifiers and affiliations, and readable text go to the selected model. One extra synthesis call per target with two or more matched external excerpts. Costs grow with volume.')}</small>
   </form>`
-  if (fullText) {
+  if (authorStats) {
+    if(autoFetch) bindScreenOptions(true)
     $('#discipline').oninput = e => { discipline = e.target.value }
     $('#researchField').oninput = e => { researchField = e.target.value }
     $('#authorSummary').onchange = e => {
@@ -349,11 +404,11 @@ function review() {
       $('#confirmAuthor').checked=false
     }
     const box = $('#reviewForm .model-choice')
-    modelsReady.then(()=>modelFields(box,'submit'))
+    if(fullText) modelsReady.then(()=>modelFields(box,'submit'))
   }
-  $('#fullText').onchange = e => { fullText = e.target.checked; review() }
+  $('#taskMode').onchange = e => { fullText=e.target.value==='full'; authorStats=e.target.value!=='list'; review() }
   $('#autoFetch').onchange = e => { autoFetch = e.target.checked; review() }
-  $('.controls .primary').innerHTML = (fullText?t('启动他引分析','Start citation analysis'):t('仅生成他引清单','Create inventory only')) + icon('arrow')
+  $('.controls .primary').innerHTML = (fullText?t('启动他引分析','Start citation analysis'):authorStats?t('生成署名统计','Screen authors'):t('仅生成他引清单','Create inventory only')) + icon('arrow')
   selected().forEach((_, i) => sourceRows(i))
 }
 
@@ -409,11 +464,11 @@ async function submitJob(btn) {
     const data = {
       ...(fullText?modelSelection($('#reviewForm .model-choice')):{}),
       en,
-      fullText, exclude, auto: autoFetch, minYear, maxYear,
-      ...(fullText?{discipline:$('#discipline').value.trim(),researchField:$('#researchField').value.trim()}:{}),
-      reportMode:fullText && authorSummary?'author':'paper',
-      reportAuthor:fullText && authorSummary?$('#reportAuthor').value.trim():'',
-      authorConfirmed:fullText && authorSummary && $('#confirmAuthor').checked,
+      fullText, authorStats,authorOnline,fieldSearch, exclude, auto: autoFetch, minYear, maxYear,
+      ...(authorStats?{discipline:$('#discipline').value.trim(),researchField:$('#researchField').value.trim()}:{}),
+      reportMode:authorStats && authorSummary?'author':'paper',
+      reportAuthor:authorStats && authorSummary?$('#reportAuthor').value.trim():'',
+      authorConfirmed:authorStats && authorSummary && $('#confirmAuthor').checked,
       papers: []
     }
     let size = 0
@@ -437,11 +492,11 @@ async function submitJob(btn) {
     }
     const result = await post('submit', data)
     if (result.fullTextIssue) alert(result.fullTextIssue==='model'
-      ?t('未配置所选模型，已跳过他引分析。他引清单仍会保存在项目中。','Selected model unavailable. External citation analysis skipped. The inventory will still be saved locally.')
+      ?t('模型不可用，继续生成清单与署名统计。','Model unavailable. Inventory and author screening will continue.')
       :t('他引分析未能启动。他引清单仍会保存在项目中。','External citation analysis could not start. The inventory will still be saved locally.'))
     step = 1;
     autoFetch = true;
-    fullText = true;
+    fullText = authorStats = true;
     authorSummary = false; reportAuthor = null;
     discipline="计算机"; researchField="计算机视觉";
     draftModel = null;
@@ -502,6 +557,7 @@ function reviewLink(job) {
 }
 
 function analysisSummary(j) {
+  if(j.authorsOnly)return '<small>'+t('仅署名统计 · 未运行正文分析','Authors only · No text analysis')+'</small>'
   const pdf = j.reused==null ? [[t('已获取 PDF','PDFs'),j.downloaded]] :
     [[t('新下载 PDF','New PDFs'),j.downloaded-j.reused],[t('复用 PDF','PDF reuses'),j.reused]]
   const processing = j.streamed ? [...pdf,[t('已分析','Analyzed'),j.analyzed],[t('全文不可用','Unavailable'),j.unavailable]] : []
@@ -517,7 +573,7 @@ function taskBoard(job, list) {
   const options = (job.targets || []).map((p,i)=>[String(i), p.title])
   if(job.reportMode==='author') options.unshift(['author',t('作者汇总','Author')+' · '+job.reportAuthor])
   const selector = options.length > 1 ? `<label class="ct-switch">${t('报告范围','Report scope')}<select>${options.map(([key,name])=>`<option value="${key}" ${view===key?'selected':''}>${esc(name)}</option>`).join('')}</select></label>` : ''
-  return `<div class="task-board" data-job="${esc(job.id)}" data-version="${list?.rev || job.inventoryRev || 0}-${job.done}-${job.positive}-${job.external}">${selector}<div class="task-charts"></div></div>`
+  return `<div class="task-board" data-job="${esc(job.id)}" data-version="${list?.rev || job.inventoryRev || 0}-${job.done}-${job.positive}-${job.external}-${job.screenRevision||""}">${selector}<div class="task-charts"></div></div>`
 }
 
 async function fillBoard(box) {
@@ -611,6 +667,10 @@ async function loadTasks() {
       const retrieving = list && (!analysis || active(list) || list.state==='paused')
       const status = retrieving ? inventoryState(list) : phase(analysis)
       const controls = []
+      if(list?.folder && !busy && ['partial','done'].includes(list.state)){
+        controls.push(button(t('仅补查专家','Screen authors'),`screenPanel('${list.id}')`,'link'))
+        controls.push(button(t('复制筛查摘要','Screening summary'),`screenSummary('${analysis?.id||''}')`,'link'))
+      }
       if(list) {
         const act = (name,action)=>button(name,`inventoryAction('${list.id}','${action}',this)`,'link')
         if(['queued','running'].includes(list.state)) controls.push(act(t('暂停检索','Pause search'),'pause'))
@@ -620,7 +680,9 @@ async function loadTasks() {
       }
       if(analysis) {
         const id = analysis.id
-        if(analysis.folder && ['stopped','interrupted'].includes(analysis.state)) controls.push(button(t('继续分析','Resume analysis'),`resumeAnalysis('${id}')`,'link'))
+        if(analysis.authorsOnly && analysis.state==='done' && list?.auto && list.state==='done' && !busy) controls.push(button(t('补做正文分析','Analyze full text'),`resumeAnalysis('${id}',${list.rev})`,'link'))
+        if(analysis.authorsOnly && ['stopped','interrupted'].includes(analysis.state)) controls.push(button(t('继续筛查','Resume screening'),`resumeScreen('${id}')`,'link'))
+        if(analysis.folder && !analysis.authorsOnly && ['stopped' ,'interrupted'].includes(analysis.state)) controls.push(button(t('继续分析','Resume analysis'),`resumeAnalysis('${id}')`,'link'))
         if(analysis.streamed && active(analysis) && !retrieving) controls.push(button(t('停止分析','Stop analysis'),`stopAnalysis('${id}')`,'link'))
         if(!analysis.folder && !busy) controls.push(button(t('删除','Delete'),`removeJob('${id}')`,'small'))
         if(analysis.streamed && analysis.done) controls.push(button(t('处理明细 CSV','Processing CSV'),`analysisLog('${id}')`,'link'))
@@ -638,7 +700,7 @@ async function loadTasks() {
         metadata.push(t('单篇报告 × ','Paper reports × ')+analysis.targets.length)
         if(analysis.reportMode==='author') metadata.push(t('作者汇总 · ','Author · ')+analysis.reportAuthor)
       }
-      if(analysis) {
+      if(analysis && !analysis.authorsOnly) {
         const actual = analysis.runtime
         const same = actual && actual.modelId===analysis.modelId && actual.effort===analysis.effort
         metadata.push(modelLabel(same?{...analysis,runtime:null}:analysis))
@@ -672,6 +734,7 @@ async function loadTasks() {
       if(j.inventory) group.list = j
       else group.reports.push(j)
     }
+    screeningGroups=groups
     stage.innerHTML = [...groups.values()].map(({list,reports})=>reports.length
       ? reports.map(job=>card(list,job)).join('') : card(list,null)
     ).join('') || `<div class="panel blank">${t('暂无记录','No records yet')}</div>`
@@ -696,23 +759,27 @@ function analysisCounts(j) {
     (j.appendix ? t('　清单修订 ', ' · Inventory revision ') + 'v' + j.inventoryRev : '')
 }
 
-async function resumeAnalysis(id) {
+async function resumeScreen(id){
+  try{await post('resume-analysis',{id}); loadTasks()}catch(e){alert(e.message)}
+}
+async function resumeAnalysis(id,rev) {
   try {
     await modelsReady
     const job = (await post('tasks',{})).find(j=>j.id===id)
-    if(!job || !['stopped','interrupted'].includes(job.state)) return loadTasks()
-    modal(t('继续分析','Resume analysis'),`<h3>${esc(job.target)}</h3>
-      <p class="small">${t('已处理','Processed')} ${job.done} / ${job.total} · ${t('仅继续未保存结果的记录。中断时的在途调用可能重复计费，未保存的手动原件需重新提供。','Resume unfinished items. Interrupted calls may incur duplicate charges. Unsaved manual originals need to be supplied again.')}</p>
+    if(!job || (!rev && !['stopped','interrupted'].includes(job.state))) return loadTasks()
+    modal(rev?t('补做正文分析','Analyze full text'):t('继续分析','Resume analysis'),`<h3>${esc(job.target)}</h3>
+      ${rev?t('将检索公开全文并向模型发送书目与正文，可能产生费用。清单未保存的手动原件无法恢复。','Public copies will be retrieved and sent with metadata to your model. Charges may apply. Unsaved manual files cannot be restored.'):''
+      }<p class="small">${t('已处理','Processed')} ${job.done} / ${job.total} · ${t('仅继续未保存结果的记录。中断时的在途调用可能重复计费，未保存的手动原件需重新提供。','Resume unfinished items. Interrupted calls may incur duplicate charges. Unsaved manual originals need to be supplied again.')}</p>
       <div class="model-choice"></div>
       <p class="error" role="alert"></p>
       <button class="primary" id="resume-model">${t('继续分析','Resume analysis')}</button>`)
     const box = dlg.querySelector('.model-choice')
-    modelFields(box,'resume',job)
+    modelFields(box,'resume',rev?null:job)
     const btn = $('#resume-model')
     btn.onclick = async ()=>{
       btn.disabled=true
       try {
-        await post('resume-analysis',{id,...modelSelection(box)})
+        await post(rev?'start-text':'resume-analysis',{id,rev,...modelSelection(box)})
         if(box.isConnected) dlg.close()
         loadTasks()
       } catch(e) {
@@ -747,9 +814,9 @@ async function removeJob(id) {
     alert(e.message)
   }
 }
-async function openJob(id, view=chartViews.get(id), rev, section) {
+async function openJob(id, view=chartViews.get(id), rev, section,screen) {
   try {
-    const result = await post('report', {id,en,view,rev})
+    const result = await post('report', {id,en,view,rev,screen})
     if (!$('#taskList')) return
     report = result
     showReport()
@@ -915,6 +982,8 @@ function exportContent() {
   for(const item of out.querySelectorAll('[data-excerpt]')){
     if(!out.querySelector('#paper-'+item.dataset.excerpt)) item.remove()
   }
+  for(const el of out.querySelectorAll('.ct-byline details'))el.open=true
+  for(const el of out.querySelectorAll('.ct-byline .byline-scroll')){el.style.maxHeight='none';el.style.overflow='visible'}
   for(const list of out.querySelectorAll('.cv-quotes')){
     if(!list.childElementCount) (list.closest('.cv-excerpts') || list.closest('figure')).remove()
   }

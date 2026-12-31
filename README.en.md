@@ -4,7 +4,7 @@
 
 **Who cites your work, and what do they say?** CiteTree runs locally, retrieves citing papers from OpenAlex, and separates self-citations from independent citations. Explore researchers and institutions, then check the passage on the original PDF page.
 
-[▶ **Try online**](https://rmpku.github.io/CiteTree/demo/?lang=en) · [⬇️ Download local edition](https://github.com/rmpku/CiteTree/releases/latest)　·　[🌐 Website](https://rmpku.github.io/CiteTree/en.html)　·　[📖 User guide](docs/guide.md)　·　[🚀 Quick start](#quick-start)
+[▶ **Try online**](https://rmpku.github.io/CiteTree/demo/?lang=en) · [⬇️ Download local edition](https://github.com/rmpku/CiteTree/releases/latest)　·　[🌐 Website](https://rmpku.github.io/CiteTree/en.html)　·　[📖 User guide](docs/guide.md)　·　[🚀 Quick start](#quick-start) · [Harness design (中文)](HARNESS.md)
 
 ![Fictional report showing citation trends, research topics, and citing institutions](docs/report-preview.png)
 
@@ -27,7 +27,7 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 
 [Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple silicon](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
 
-**Source edition** · [Download CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract, and run `start_windows.bat` or `start_mac.command`. [Setup guide](docs/guide.md#setup)
+**Source edition** · [Download CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract, and run `start_windows.bat` or `start_mac.command`. [Setup guide](docs/guide.md#setup) · [Launch with a local agent (Chinese)](AGENT-START.md)
 
 > [!IMPORTANT]
 > **Windows protected your PC?** Extract the ZIP first. In a SmartScreen warning, select **More info** and check the filename and source. Choose **Run anyway** only if offered and you trust the file. Stop if Windows detects malware or an organization blocks the app. [Windows troubleshooting](docs/guide.md#windows-startup)
@@ -37,7 +37,7 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 
 1. **🌐 Choose a language.** CiteTree opens in Chinese. Select **English** at the top right to switch.
 2. **🔍 Find your papers.** Select **Start analysis** and enter a title, DOI, or Google Scholar profile.
-3. **⚙️ Choose a model.** CiteTree checks **Codex CLI** and sign-in on first use. You can also configure a **compatible API** for this session. **Test connection** sends a request and may use credits. For a citation list only, skip setup and clear **External citation analysis**.
+3. **Choose scope.** Inventory only, inventory with authors, or full-text analysis. Only the last needs a model. Use Tasks to refresh authors or preview anonymous diagnostics.
 4. **📊 Review the results.** Open **Tasks & reports** to check quotations and export your report.
 
 **Privacy** · Citation analysis sends relevant paper text to the selected model. A citation list requires no model.

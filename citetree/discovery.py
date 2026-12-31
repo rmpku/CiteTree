@@ -213,7 +213,7 @@ def norm(s):
     return re.sub(r"[\W_]+", "", unicodedata.normalize("NFKC", s or "").casefold())
 
 
-FIELDS = "id,title,doi,publication_year,authorships"
+FIELDS = "id,title,doi,publication_year,authorships,topics"
 
 
 def _doi_work(doi):

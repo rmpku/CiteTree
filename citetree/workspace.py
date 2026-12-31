@@ -316,8 +316,11 @@ class Queue:
 
     def submit(self, data):
         papers = data["papers"]
+        authors_only = data.get("authorsOnly") is True
         if not papers or any(
-            not p["title"].strip() or (not data.get("auto") and not p.get("sources")) for p in papers
+            not p["title"].strip()
+            or (not authors_only and not data.get("auto") and not p.get("sources"))
+            for p in papers
         ):
             raise ValueError("材料不完整 / Missing inputs")
         if data.get("auto") and not data.get("inventoryId"):
@@ -326,7 +329,12 @@ class Queue:
             id=uuid.uuid4().hex,
             created=time.time(),
             state="queued",
-            **analysis_settings(data),
+            **(dict(model="", modelId="", effort="") if authors_only else analysis_settings(data)),
+            authorsOnly=authors_only,
+            authorOnline=bool(data.get("auto") and data.get("authorOnline", True)),
+            fieldSearch=bool(
+                data.get("auto") and data.get("authorOnline", True) and data.get("fieldSearch")
+            ),
             inventoryId=data.get("inventoryId"),
             **reporting.settings(data),
             targets=[dict(title=p["title"], authors=p.get("authors", "")) for p in papers],
@@ -368,6 +376,54 @@ class Queue:
     def using_inventory(self, key):
         with self.lock:
             return any(self.index[k]["inventoryId"] == key for k in self.active)
+
+    def rescreen(self, data):
+        from citetree import dimensions
+
+        with self.lock:
+            inv = self.snapshot(data["id"])
+            if inv["rev"] != data.get("rev") or self.active or inv["state"] not in ("done", "partial"):
+                raise ValueError("请刷新清单 / Refresh the inventory")
+            online = bool(inv["auto"] and data.get("authorOnline") is True)
+            options = dict(
+                **dimensions.settings(data),
+                authorOnline=online,
+                fieldSearch=online and data.get("fieldSearch") is True,
+            )
+            old = next((j for j in self.index.values() if j.get("inventoryId") == inv["id"]), None)
+            if not old:
+                return self.submit(
+                    dict(
+                        options,
+                        papers=[s["paper"] for s in inv["scopes"]],
+                        auto=inv["auto"],
+                        inventoryId=inv["id"],
+                        authorsOnly=True,
+                    )
+                )
+            job = dict(old, **options, state="running", phase="experts", inventoryRev=inv["rev"])
+            stop = self.active[job["id"]] = threading.Event()
+            self.store(job)
+            self.pool.submit(self.only_screen, job, stop, old["state"])
+            return dict(id=job["id"])
+
+    def only_screen(self, job, stop, state):
+        key = job["id"]
+        try:
+            self.project.screen(self, job, stop)
+        finally:
+            with self.lock:
+                self.active.pop(key, None)
+                current = self.snapshot(job["inventoryId"])
+                if current["rev"] != job["inventoryRev"]:
+                    job.update(self.index[key])
+                    job["notices"].append("清单已变化，请重新筛查 / Inventory changed. Run screening again.")
+                job.update(state=state, phase="")
+                self.store(job)
+                self.refresh_report(job["inventoryId"], synthesize=False)
+                if key in self.refresh:
+                    self.refresh.remove(key)
+                    self.schedule(job, self.held.pop(key, []))
 
     def continue_inventory(self, key):
         with self.lock:
@@ -582,6 +638,9 @@ class Queue:
                 job["phase"] = "experts"
                 flush()
                 self.project.screen(self, job, stop)
+            if job.get("authorsOnly"):
+                job.update(state="stopped" if stop.is_set() else "done", total=0)
+                return
             job["phase"] = "fetch"
             flush()
             work = (
@@ -713,7 +772,7 @@ class Queue:
             if self.project and job["unavailable"] and not stop.is_set():
                 job["phase"] = "reading"
                 flush()
-                self.project.reading_list(self, job, stop=stop)
+                self.project.reading_list(self, job, fetch=False, stop=stop)
             job["state"] = "stopped" if stop.is_set() else ("done" if job["done"] else "empty")
         except Exception as exc:
             job["state"] = "interrupted"
@@ -737,6 +796,22 @@ class Queue:
             key = data["id"]
             item = self.index[key]
             file = self.root / (key + ".json")
+            if route == "/start-text":
+                if (
+                    not self.project
+                    or key in self.active
+                    or not item.get("authorsOnly")
+                    or item["state"] != "done"
+                ):
+                    raise ValueError("Refresh task status")
+                inv = self.snapshot(item["inventoryId"])
+                if not inv.get("auto") or inv["rev"] != data.get("rev") or inv["state"] != "done":
+                    raise ValueError("Refresh inventory")
+                settings = analysis_settings(data)
+                job = dict(item, authorsOnly=False, **settings)
+                self.project.change_model(job, dict(settings, fullText=True))
+                self.schedule(job, [])
+                return {}
             if route == "/resume-analysis":
                 if (
                     not self.project
@@ -767,6 +842,8 @@ class Queue:
                     file.unlink()
                 del self.index[key]
                 return {}
+            if route == "/report" and data.get("screen"):
+                item = dict(item, screenHistory=data["screen"])
             if route == "/overview":
                 if not item.get("streamed"):
                     return {}
@@ -815,7 +892,7 @@ class Queue:
                             )
                         }
 
-    def refresh_report(self, inventory_id):
+    def refresh_report(self, inventory_id, synthesize=True):
         """Withdraw stale conclusions before scheduling any additional model work."""
         with self.lock:
             for item in list(self.index.values()):
@@ -835,6 +912,7 @@ class Queue:
                     self.project.report(self, job, snap=snap)
                     if (
                         key not in self.active
+                        and synthesize
                         and job["external"] >= 2
                         and getattr(self, "synthesize", None)
                         and job["state"] == "done"
@@ -882,6 +960,14 @@ class Queue:
                 (i, source): state
                 for i, source, state in db.execute(
                     f"SELECT scope,source,status FROM {reporting.outcomes_at(j['rev'])} WHERE report=?",
+                    (job["id"],),
+                )
+            }
+
+            media = {
+                (i, k): (text, has_pdf, error)
+                for i, k, text, has_pdf, error in db.execute(
+                    f"SELECT scope,source,json_extract(item,'$.textSource'),json_extract(item,'$.pdfSha256') IS NOT NULL,json_extract(item,'$.error') FROM {reporting.outcomes_at(j['rev'])} WHERE report=?",
                     (job["id"],),
                 )
             }
@@ -944,8 +1030,13 @@ class Queue:
                 and (not r["doi"] or work.get("doi") == r["doi"])
             ):
                 fresh = indexed_authors(work)
-                if (fresh["names"] == people.get("names") and fresh["ids"]==people.get("ids")
-                    and not any(a and b and a!=b for a,b in zip(people.get("orcids",[]),fresh["orcids"]))):
+                if (
+                    fresh["names"] == people.get("names")
+                    and fresh["ids"] == people.get("ids")
+                    and not any(
+                        a and b and a != b for a, b in zip(people.get("orcids", []), fresh["orcids"])
+                    )
+                ):
                     if (
                         "institutionIds" not in people
                         or not people["institutionIds"]
@@ -955,12 +1046,20 @@ class Queue:
                             institutions=fresh["institutions"], institutionIds=fresh["institutionIds"]
                         )
                     people.setdefault("outlet", discovery.outlet(work))
+                    people.setdefault("topics", fresh.get("topics", []))
                     people.setdefault("institutionMeta", fresh.get("institutionMeta", {}))
             if records is not None:
                 records[scope, source] = dict(
                     people=people,
                     kind=kind,
                     status=status.get((scope, source)),
+                    year=r["year"],
+                    textSource=media.get((scope, source), ("", False))[0],
+                    accessDenied=any(
+                        code in str(media.get((scope, source), ("", False, ""))[2])
+                        for code in ("HTTP 401", "HTTP 403", "HTTP 451")
+                    ),
+                    hasPDF=media.get((scope, source), ("", False))[1],
                     doi=r["doi"],
                     title=r["title"],
                 )

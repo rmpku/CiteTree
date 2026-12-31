@@ -149,7 +149,11 @@ _test_lock = threading.Lock()
 
 def test_connection(data):
     """Only an explicit action may send the fixed probe. Never echo provider output."""
-    if not isinstance(data, dict) or data.get("confirm") is not True or data.get("model") not in ("Codex", "API"):
+    if (
+        not isinstance(data, dict)
+        or data.get("confirm") is not True
+        or data.get("model") not in ("Codex", "API")
+    ):
         return {"status": "invalid"}
     if not _test_lock.acquire(blocking=False):
         return {"status": "busy"}
@@ -173,8 +177,14 @@ def _run_probe(data):
     except (KeyError, ValueError, TypeError, AttributeError):
         return {"status": "invalid"}
     try:
-        result = infer('Respond only with the JSON object {"ok":true}.', choice["model"],
-                       choice["modelId"], choice["effort"], api=api, timeout=45)
+        result = infer(
+            'Respond only with the JSON object {"ok":true}.',
+            choice["model"],
+            choice["modelId"],
+            choice["effort"],
+            api=api,
+            timeout=45,
+        )
         if result.get("ok") is not True:
             return {"status": "unexpected"}
         if api:
@@ -553,6 +563,12 @@ def word(data):
             if selected:
                 excerpt.add_run(printable(selected)).font.highlight_color = WD_COLOR_INDEX.YELLOW
             excerpt.add_run(printable(after))
+        if row.get("bylineTable"):
+            table = d.add_table(rows=0, cols=6)
+            table.style = "Table Grid"
+            for line in row["bylineTable"]:
+                for cell, value in zip(table.add_row().cells, line):
+                    cell.text = printable(str(value))
         if row.get("matrix"):
             word_matrix(d, row["matrix"])
         if row.get("chart"):
@@ -575,7 +591,11 @@ def submit_analysis(data, lists, reports):
     if requested and not issue:
         validate_selection(data)
     result = lists.submit(dict(data, fullTextIssue=issue))
-    if requested and not issue:
+    authors = data.get("authorStats") is True or (
+        requested and isinstance(reports, Queue) and reports.project
+    )
+    if (requested and not issue) or authors:
+        data = dict(data, authorsOnly=bool(not requested or issue))
         if isinstance(reports, Queue):
             reports.inventory = lists
         try:
@@ -695,9 +715,12 @@ class Handler(SimpleHTTPRequestHandler):
                 "/inventory",
                 "/inventory-action",
                 "/inventory-csv",
+                "/start-text",
                 "/stop-analysis",
                 "/resume-analysis",
                 "/analysis-csv",
+                "/screen-authors",
+                "/screen-summary",
                 "/open-project",
                 "/archive-project",
             )
@@ -767,6 +790,16 @@ class Handler(SimpleHTTPRequestHandler):
                 result = search(data)
             elif self.path == "/tasks":
                 result = projects.tasks()
+            elif self.path == "/screen-summary":
+                with jobs.lock:
+                    report = jobs.index[data["id"]]
+                    result = reporting.view(jobs, report, all_scopes=True)["insights"]["diagnostics"]
+            elif self.path == "/screen-authors":
+                if not jobs.project:
+                    raise ValueError("Local project required")
+                result = jobs.rescreen(data)
+                with projects.lock:
+                    projects.routes[result["id"]] = jobs
             elif self.path == "/analysis-csv":
                 result = jobs.status_csv(data["id"])
             elif self.path == "/inventory-action":
@@ -781,6 +814,11 @@ class Handler(SimpleHTTPRequestHandler):
                 result = inventories.read(data, self.path.endswith("-csv"))
                 if self.path == "/inventory" and result["job"]["rev"] == result["latest"]:
                     jobs.attach_excerpts(result)
+            elif self.path == "/start-text":
+                if not models().get(data.get("model")):
+                    raise ValueError("模型不可用 / Model unavailable")
+                validate_selection(analysis_settings(data))
+                result = jobs.access(self.path, data)
             elif self.path == "/resume-analysis":
                 if "model" in data:
                     choice = analysis_settings(data)
@@ -821,7 +859,11 @@ def check_running_version():
         running = info.get("version")
         if running == VERSION:
             return
-        label = "v" + running if isinstance(running, str) and re.fullmatch(r"\d+\.\d+\.\d+", running) else "another version"
+        label = (
+            "v" + running
+            if isinstance(running, str) and re.fullmatch(r"\d+\.\d+\.\d+", running)
+            else "another version"
+        )
     except (OSError, ValueError):
         try:
             with urlopen(URL + "/models", timeout=5) as response:

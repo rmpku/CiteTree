@@ -645,6 +645,11 @@ class Inventory:
                             s.update(
                                 key=target["id"].rsplit("/", 1)[-1],
                                 people=authors(target),
+                                targetTopics=[
+                                    x["display_name"]
+                                    for x in target.get("topics") or []
+                                    if x.get("display_name")
+                                ],
                                 resolvedDoi=target.get("doi") or "",
                                 matchedBy=target.get("matchedBy")
                                 or ("doi" if s["paper"].get("doi") else "title"),

@@ -118,3 +118,9 @@ reports/
 !/citetree/runtime.py
 !/tests/test_runtime.py
 !/citetree/VERSION
+!/AGENT-START.md
+!/citetree/fields.py
+!/citetree/bylines.py
+!/scripts/agent.py
+!/tests/test_screening.py
+!/HARNESS.md

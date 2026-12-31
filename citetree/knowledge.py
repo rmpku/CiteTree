@@ -183,9 +183,10 @@ def extensions(people, profiles, facts, known, threshold):
         p = profiles.get(aid, {})
         h = (p.get("summary_stats") or {}).get("h_index")
         if (
-            not isinstance(h, int)
-            or str(p.get("id")).split("/")[-1] != aid
-            or not all(
+            p
+            and str(p.get("id")).split("/")[-1] != aid
+            or p
+            and not all(
                 discovery.norm(e["name"]) == discovery.norm(p.get("display_name"))
                 and not (disagree(e["orcid"], p.get("orcid")))
                 for e in entries
@@ -194,7 +195,7 @@ def extensions(people, profiles, facts, known, threshold):
             continue
         count = len({e["source"] for e in entries})
         award = any(r["kind"] == "lead" for r in facts.get(aid, []))
-        if award or h >= threshold or count >= 2:
+        if award or isinstance(h, int) and h >= threshold or count >= 2:
             todo.append(
                 dict(
                     aid=aid,
@@ -204,7 +205,7 @@ def extensions(people, profiles, facts, known, threshold):
                     topics=sorted({t for e in entries for t in e["topics"]}),
                 )
             )
-    return sorted(todo, key=lambda x: (-int(x["award"]), -x["works"], -x["h"], x["aid"]))
+    return sorted(todo, key=lambda x: (-int(x["award"]), -x["works"], -(x["h"] or 0), x["aid"]))
 
 
 def resolved(audit):

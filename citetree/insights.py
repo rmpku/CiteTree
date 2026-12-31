@@ -9,7 +9,7 @@ from citetree import discovery
 from citetree import priority
 from citetree import dimensions
 from citetree import visuals
-from citetree import experts
+from citetree import experts, fields, bylines
 from citetree import knowledge
 
 
@@ -156,21 +156,35 @@ def screen_authors(queue, job, snap, write_file, stop):
     people = experts.authors(rows)[0]
     ids = set(people)
     selection = experts.public_selection(queue.project, people)
-    priority.update_profiles(queue, folder, profiles, ids, write_file, True, stop, selection)
     previous = experts.snapshot(queue.project.data, job)
-    if (
-        previous
-        and previous.get("knowledge", {}).get("digest") == knowledge.fingerprint()
-        and previous.get("profileDigest") == experts.profile_digest(ids, profiles)
-        and previous.get("settings") == [job.get(k, "") for k in dimensions.DEFAULTS]
-        and previous.get("candidates") == people
-        and previous.get("works") == len(rows)
-    ):
-        dest = experts.file(queue.project.data, job)
-        if not dest.exists():
-            write_file(dest, json.dumps(previous, ensure_ascii=False, indent=2))
-        return previous
-    return experts.prepare(queue.project, job, rows, profiles, write_file, stop, selection)
+    online = job.get("authorOnline", True)
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        targets = sorted({t for s in snap[0]["scopes"] for t in s.get("targetTopics", [])})
+        lookup = pool.submit(
+            fields.discover,
+            dict(job, targetTopics=targets),
+            stop,
+            previous.get("directions", []),
+            queue.project,
+        )
+        if not online:
+            experts.reuse(queue.project, ids - profiles.keys(), profiles)
+            knowledge.prefill(selection, profiles)
+        batches = priority.update_profiles(
+            queue, folder, profiles, ids, write_file, online, stop, selection
+        )
+        directions = lookup.result()
+    if stop.is_set():
+        return
+    result = experts.prepare(
+        queue.project, job, rows, profiles, write_file, stop, selection, directions, batches
+    )
+    if result:
+        job["screenRevision"] = result["revision"]
+        job["fieldStates"] = [d["state"] for d in directions]
+    return result
 
 
 def prepare(queue, job, write_file, stop, *, profiles=True):
@@ -185,7 +199,15 @@ def prepare(queue, job, write_file, stop, *, profiles=True):
         return
     for r in evidence_rows(queue, job, snap=snap):
         grouped[r["scope"]].append(r)
-    if profiles and snap and not stop.is_set() and not experts.file(queue.project.data, job).exists():
+    if (
+        profiles
+        and snap
+        and not stop.is_set()
+        and (
+            not experts.file(queue.project.data, job).exists()
+            or experts.snapshot(queue.project.data, job).get("pendingProfiles")
+        )
+    ):
         try:
             screen_authors(queue, job, snap, write_file, stop)
         except Exception as exc:
@@ -374,6 +396,9 @@ def build(queue, job, records, en=False, *, preview=False):
     folder = queue.project.data if queue.project else None
     profiles = load(folder / "补阅元数据" / "authors.json") if folder else {}
     audit = experts.snapshot(folder, job) if folder and job.get("id") else {}
+    profiles = audit.get("profiles", profiles)
+    if audit.get("settings"):
+        job = dict(job, **dict(zip(dimensions.DEFAULTS, audit["settings"])))
     if audit.get("knowledge"):
         restore_byline(records, folder)
     config = experts.guard(
@@ -406,10 +431,8 @@ def build(queue, job, records, en=False, *, preview=False):
         raw, groups, aff = affiliations(r, p)
         focus = set().union(*groups.values())
         texts = [r.get("title"), *p.get("topics", [])]
-        field = dimensions.matches(job.get("researchField"), texts[:1]) or dimensions.matches(
-            job.get("researchField"), texts[1:]
-        )
-        discipline = dimensions.matches(job.get("discipline"), texts)
+        field = fields.matched(audit.get("directions", []), job.get("researchField"), texts)
+        discipline = fields.matched(audit.get("directions", []), job.get("discipline"), texts)
         verified_people = dict(
             p, institutions=[[inst["name"] for inst in group] for group in r["authorAffiliations"]]
         )
@@ -528,7 +551,11 @@ def build(queue, job, records, en=False, *, preview=False):
     candidates = [a for a in people_info if a not in known_ids]
     org_order = sorted(orgs, key=lambda o: (o not in featured_orgs, -len(orgs[o]), o.casefold()))
     featured_count = len({s for o in featured_orgs for s in orgs[o]})
-    parts = ["<style>" + (ROOT / "insights.css").read_text(encoding="utf-8") + '</style><div class="ct-review">']
+    parts = [
+        "<style>"
+        + (ROOT / "insights.css").read_text(encoding="utf-8")
+        + '</style><div class="ct-review">'
+    ]
     word = []
 
     def block(title, body="", anchor=""):
@@ -562,7 +589,18 @@ def build(queue, job, records, en=False, *, preview=False):
             if count or audit_html
             else ""
         )
-    parts.extend([charts_css, audit_html])
+    people, summary_counts = bylines.build(job, records, profiles, config, audit, author_matches, tr)
+    roster, rows_word, author_csv = bylines.render(job, people, summary_counts, audit, tr)
+    extra = dict(
+        screenHistory=experts.history(folder, job) if folder and job.get("id") else [],
+        bylines=summary_counts,
+        authorCSV=author_csv,
+        diagnostics=bylines.diagnostics(audit, summary_counts, coverage, records),
+    )
+    parts.extend(
+        [charts_css, roster, audit_html, "<h3>" + tr("原文证据统计", "Evidence from full text") + "</h3>"]
+    )
+    word.extend(rows_word)
     word.extend(audit_word)
     metrics = [
         (count, tr("他引论文", "Citing works")),
@@ -599,6 +637,7 @@ def build(queue, job, records, en=False, *, preview=False):
         parts.append("</section></div>")
         return dict(
             coverage=coverage,
+            **extra,
             dimensions=summary,
             html="".join(parts),
             word=word,
@@ -831,6 +870,7 @@ def build(queue, job, records, en=False, *, preview=False):
     word.extend(board.word)
     return dict(
         coverage=coverage,
+        **extra,
         dimensions=summary,
         pendingYears=len(year_conflicts),
         pendingVenues=len(venue_conflicts),

@@ -12,7 +12,7 @@ import sqlite3
 import time
 from urllib.request import build_opener, Request, HTTPRedirectHandler
 
-from citetree import dimensions
+from citetree import dimensions, fields as topics
 from citetree import knowledge
 from citetree import discovery
 from citetree.inventory import source_people
@@ -170,9 +170,30 @@ def file(folder, job):
     return folder / ("专家筛查-" + key + "-r" + str(int(job.get("inventoryRev") or 0)) + ".json")
 
 
+def history(folder, job):
+    path = file(folder, job)
+    return sorted(
+        [
+            p.stem[-64:]
+            for p in (path.parent / "筛查历史").glob(path.stem + "-*.json")
+            if re.fullmatch(r"[0-9a-f]{64}", p.stem[len(path.stem) + 1 :])
+        ],
+        key=lambda x: (path.parent / "筛查历史" / (path.stem + "-" + x + ".json")).stat().st_mtime,
+        reverse=True,
+    )
+
+
 def snapshot(folder, job):
     """After a manual review, reapply the last available roster to current bylines only."""
     path = file(folder, job)
+    if selected := job.get("screenHistory"):
+        if not re.fullmatch(r"[0-9a-f]{64}", selected):
+            raise ValueError("Invalid screening revision")
+        path = path.parent / "筛查历史" / (path.stem + "-" + selected + ".json")
+        content = path.read_bytes()
+        if hashlib.sha256(content).hexdigest() != selected:
+            raise ValueError("Invalid screening history")
+        return json.loads(content)
     if not path.exists():
         prefix = "专家筛查-" + job["id"] + "-r"
         candidates = [
@@ -301,7 +322,9 @@ def public_selection(project, people):
         return knowledge.select(db, people)
 
 
-def prepare(project, job, rows, profiles, write_file, stop, selection=None):
+def prepare(
+    project, job, rows, profiles, write_file, stop, selection=None, directions=None, batches=None
+):
     people, missing = authors(rows)
     fields = sorted(
         set(
@@ -345,18 +368,14 @@ def prepare(project, job, rows, profiles, write_file, stop, selection=None):
                 continue
             orcid_lookup[oid].add(aid)
             requests["orcid:" + oid] = lambda o=oid: employment(o)
+    if not job.get("authorOnline", True):
+        requests.clear()
+    if directions is None:
+        directions = topics.discover(dict(job, fieldSearch=False), stop, [])
+    topics.link(directions, rows, people, blocked)
     if stop.is_set():
         return
     with closing(library(project)) as db:
-        with db:
-            for aid, items in people.items():
-                if stop.is_set():
-                    return
-                topics = {topic for e in items for topic in e["topics"]} or {""}
-                db.executemany(
-                    "INSERT OR IGNORE INTO fields VALUES(?,?,?)",
-                    ((f, aid, t) for f in fields for t in topics),
-                )
         # Full-name/affiliation collisions stay unresolved across the candidate set.
         identities = defaultdict(set)
         for aid, items in people.items():
@@ -425,10 +444,7 @@ def prepare(project, job, rows, profiles, write_file, stop, selection=None):
                     continue
                 if aid not in verified or "Fellow" in role:
                     verified[aid] = [p["display_name"], org, role, url]
-        counts = {
-            f: db.execute("SELECT COUNT(DISTINCT aid) FROM fields WHERE field=?", (f,)).fetchone()[0]
-            for f in fields
-        }
+    counts = {d["name"]: len(d["evidence"]) for d in directions}
     public["extensions"] = knowledge.extensions(
         people,
         profiles,
@@ -437,8 +453,18 @@ def prepare(project, job, rows, profiles, write_file, stop, selection=None):
         dimensions.catalog()[0]["min_h_index"],
     )
     result = dict(
+        sources=topics.SOURCES,
         fieldLibrarySizes=counts,
-        version="0.39",
+        version="0.49",
+        inventoryRev=job.get("inventoryRev", 0),
+        fieldVersion=topics.VERSION,
+        directions=directions,
+        profiles={a: profiles[a] for a in people.keys() & profiles.keys()},
+        batches=batches or {},
+        mode="authors" if job.get("authorsOnly") else "full",
+        online=job.get("authorOnline", True),
+        discovery=bool(job.get("fieldSearch")),
+        directionAuthors=len({a for d in directions for a in d["evidence"]}),
         knowledge=public,
         profileDigest=profile_digest(people, profiles),
         pendingProfiles=sorted(people.keys() - profiles.keys()),
@@ -452,7 +478,15 @@ def prepare(project, job, rows, profiles, write_file, stop, selection=None):
         verified=verified,
         checks=checks,
     )
-    write_file(file(project.data, job), json.dumps(result, ensure_ascii=False, indent=2))
+    result["revision"] = topics.digest(result)
+    dest = file(project.data, job)
+    if dest.exists():
+        old = dest.read_bytes()
+        archive = dest.parent / "筛查历史" / (dest.stem + "-" + hashlib.sha256(old).hexdigest() + ".json")
+        archive.parent.mkdir(exist_ok=True)
+        if not archive.exists():
+            write_file(archive, old)
+    write_file(dest, json.dumps(result, ensure_ascii=False))
     return result
 
 
@@ -525,6 +559,7 @@ def coverage(job, records, profiles, config, match, data, tr, compact):
         pending=sum(r["kind"] == "unknown" for r in rows.values()),
         identified=n,
         profiles=len(loaded),
+        pendingProfiles=n - len(loaded),
         missingIds=missing,
         credentials=known,
         identityPending=len(pending_ids),
@@ -550,14 +585,20 @@ def coverage(job, records, profiles, config, match, data, tr, compact):
         strings.append(f"{label} {numbers} ({ratio})")
     lines = [
         tr(
-            f'全文分析范围包含 {info["pending"]} 条待核关系，已排除自引和剔除项。{known} 人匹配到公开履历，其中 {info["confirmed"]} 人署名于已核他引。',
+            f'筛查范围包含 {info["pending"]} 条待核关系，已排除自引和剔除项。{known} 人匹配到公开履历，其中 {info["confirmed"]} 人署名于已核他引。',
             f'Includes {info["pending"]} pending links. Self-citations and exclusions omitted. {known} credentials matched, {info["confirmed"]} on confirmed links.',
         )
     ]
-    pending_profiles = len(set(data.get("pendingProfiles", [])) & people.keys())
+    pending_profiles = len(people.keys() & set(data.get("pendingProfiles", [])))
     if pending_profiles:
         lines.append(
             tr(f"{pending_profiles} 份作者指标待补。", f"{pending_profiles} author profiles awaiting refresh.")
+        )
+    if data and not data.get("online", True):
+        lines.append(tr("仅本地匹配，未联网补查。", "Local matching only. No online checks."))
+    if any(d["state"] not in ("complete", "local") for d in data.get("directions", [])):
+        lines.append(
+            tr("部分方向未查全或未命中，详见署名表。", "Some fields are incomplete or empty. See the author table.")
         )
     if pending_ids:
         lines.append(

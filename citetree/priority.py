@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import quote
 from citetree import discovery
 from citetree import dimensions
-from citetree import experts
+from citetree import experts, fields
 from citetree import knowledge
 from citetree.inventory import authors
 
@@ -145,7 +145,9 @@ def screen(records, profiles, rules):
                     matched.add(aid)
         r["groups"] = dimensions.classify(r["known"])
         r["orgs"] = set().union(*r["groups"].values())
-        r["fieldHit"] = dimensions.matches(rules.get("field"), [r["title"], *p.get("topics", [])])
+        r["fieldHit"] = fields.matched(
+            rules.get("directions", []), rules.get("field"), [r["title"], *p.get("topics", [])]
+        )
         r["flags"] = [k for k in ("top", "orgs", "stars") if r[k]]
         r["h"] = max((s["h"] or 0 for s in r["stars"]), default=0)
         # Flag alternate spellings without merging different OpenAlex records.
@@ -201,9 +203,13 @@ def generate(queue, job, write_file, *, fetch=True, stop=None):
     )
     profiles = load("authors.json")
     ids = {author_id(v) for r in records.values() for v in r["people"]["ids"]} - {""}
-    update_profiles(queue, folder, profiles, ids, write_file, fetch, stop)
-    if job.get("id"):
-        rules = experts.config(rules, experts.snapshot(queue.project.data, job))
+    audit = experts.snapshot(queue.project.data, job) if job.get("id") else {}
+    if "profiles" in audit:
+        profiles = audit["profiles"]
+    elif fetch:
+        update_profiles(queue, folder, profiles, ids, write_file, fetch, stop)
+    rules = experts.config(rules, audit)
+    rules["directions"] = audit.get("directions", [])
     papers = screen(records, profiles, rules)
     report = render(job, papers, rev, rules)
     dest = queue.project.folder / "分析报告" / REPORT
@@ -379,19 +385,47 @@ def update_profiles(queue, folder, profiles, ids, write_file, fetch, stop, selec
         if selection:
             knowledge.prefill(selection, profiles)
     pending = sorted(ids - profiles.keys()) if fetch else []
+    path = folder / "author-batches.json"
+    try:
+        until = json.loads(path.read_text(encoding="utf8")).get("retryAfter", 0)
+    except (OSError, ValueError):
+        until = 0
+    log = dict(cached=len(ids & profiles.keys()), batches=[], retryAfter=until, unattempted=pending)
+    if fetch:
+        write_file(path, json.dumps(log))
     for n in range(0, len(pending), 50):
-        if stop and stop.is_set():
+        if stop and stop.is_set() or time.time() < log["retryAfter"]:
             break
         batch = pending[n : n + 50]
+        state = "ok"
         try:
             for value in discovery.author_profiles(batch):
                 aid = author_id(value.get("id"))
                 if aid in batch:
                     profiles[aid] = dict(value, fetchedAt=int(time.time()))
         except Exception as exc:
-            queue.project.log("作者指标未取全", reason=type(exc).__name__)
-            break
-    if pending:
-        experts.reuse(queue.project, set(pending), profiles, save=True)
+            state = "timeout" if isinstance(getattr(exc, "reason", exc), TimeoutError) else "failed"
+            if getattr(exc, "code", 0) == 429:
+                from email.utils import parsedate_to_datetime
+
+                state = "limited"
+                delay = (getattr(exc, "headers", {}) or {}).get("Retry-After", "60")
+                try:
+                    until = time.time() + int(delay)
+                except ValueError:
+                    try:
+                        until = parsedate_to_datetime(delay).timestamp()
+                    except Exception:
+                        until = time.time() + 60
+                log["retryAfter"] = max(time.time() + 1, until)
+            queue.project.log("作者指标未取全", reason=state)
+        missing = sorted(set(batch) - profiles.keys())
+        if missing and state == "ok":
+            state = "partial"
+        log["batches"].append(dict(status=state, requested=batch, missing=missing))
+        log["unattempted"] = pending[n + len(batch) :]
+        experts.reuse(queue.project, set(batch), profiles, save=True)
+        write_file(path, json.dumps(log))
     if pending or set(profiles) != before or selection:
         write_file(folder / "authors.json", json.dumps(profiles, ensure_ascii=False))
+    return log

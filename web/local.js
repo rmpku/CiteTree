@@ -361,10 +361,10 @@ function showReport() {
   const choices = job.views || {}
   const selector=Object.keys(choices).length>1?`<label class="ct-switch">${t('切换报告','View report')}<select id="reportView">${Object.entries(choices).map(([v,label])=>`<option value="${esc(v)}" ${v===job.view?'selected':''}>${v==='author'?t('作者汇总','Author'):t('单篇 ','Paper ')+(+v+1)} · ${esc(label)}</option>`).join('')}</select></label>`:''
   const details = [
-    job.streamed ? analysisCounts(job) + (job.incomplete?t(' · 检索不完整',' · Incomplete search'):'') : '',
+    job.authorsOnly?t("署名统计 · 未执行正文分析","Bylines · No text analysis"):job.streamed ? analysisCounts(job) + (job.incomplete?t(' · 检索不完整',' · Incomplete search'):'') : '',
     job.limit?t('自动检索仅覆盖成功获取的开放全文。','Automatic discovery covers retrieved open PDFs only.'):'',
     ...(job.notices||[]),
-    [job.authors,modelLabel(job)].filter(Boolean).join(' · '),
+    [job.authors,job.authorsOnly?"":modelLabel(job)].filter(Boolean).join(' · '),
     job.insights?'':t('他引关系 ', 'External links ') + other.length + ' · ' + t('待核验 ', 'Unverified ') + ok.filter(i => i.relation === 'unknown').length + ' · ' + t('处理失败 ', 'Failed ') + (job.items.length - ok.length)
   ].filter(Boolean).join('\n')
   const title = t('他引分析报告', 'Citation report') + ' · ' + job.target
@@ -393,8 +393,10 @@ function showReport() {
  ${excerpt(i)}
  ${(i.extraExcerpts||[]).map(x=>`<div class="ct-additional"><b>${t('同篇另引','Additional citation')} · ${esc(labels[x.sentiment]||labels.unclear)} · ${esc(i.textSource || 'p. '+x.page)}</b>${excerpt(x)}<p>${esc(x.reason||'')}</p></div>`).join('')}
  ${i.image?'<img src="data:image/png;base64,'+i.image+'">':''}<p>${esc(String(i.reason||'').replaceAll('施引','他引'))}</p></div>`).join('')
+  const past=job.insights?.screenHistory||[]
+  const screenPicker=past.length?`<label class="ct-switch">${t('署名筛查','Screening')}<select id="screenHistory"><option value="">${t('当前','Current')}</option>${past.map((v,i)=>`<option value="${esc(v)}" ${job.screenHistory===v?'selected':''}>${t('历史','Prior')} ${past.length-i} · ${esc(v.slice(0,8))}</option>`).join('')}</select></label>`:''
   const revision = job.appendix ? `<label class="ct-switch">${t('清单修订','Inventory revision')}<input id="reportRevision" aria-label="${t('清单修订','Inventory revision')}" type="number" min="1" value="${job.inventoryRev}" style="width:6em"></label><button class="link" id="latestReport">${t('查看最新版','Latest revision')}</button>` : ''
-  modal(esc(title), `<div class="report-settings">${selector}${revision}</div><div class="actions"><button class="outline" onclick="save('HTML')">HTML</button><button class="outline" onclick="save('PDF')">${t('打印 / 保存 PDF','Print / PDF')}</button><button class="outline" onclick="save('Word')">Word</button><button class="link" onclick="$('#evidence').scrollIntoView()">${t('原文证据','Evidence')} ↓</button>${reviewLink(job)}</div><small id="exportMsg"></small>
+  modal(esc(title), `<div class="report-settings">${selector}${revision}${screenPicker}</div><div class="actions"><button class="outline" onclick="save('HTML')">HTML</button><button class="outline" onclick="save('PDF')">${t('打印 / 保存 PDF','Print / PDF')}</button>${job.insights?.authorCSV?`<button class="outline" onclick="download(new Blob(['\\ufeff'+report.insights.authorCSV],{type:'text/csv'}),'csv')">${t('署名明细 CSV','Author CSV')}</button>`:''}<button class="outline" onclick="save('Word')">Word</button><button class="link" onclick="$('#evidence').scrollIntoView()">${t('原文证据','Evidence')} ↓</button>${reviewLink(job)}</div><small id="exportMsg"></small>
  <div id="result"><p id="reportDetails" class="small" style="white-space:pre-line">${esc(details)}</p>${job.insights?.html||`<div class="panel">${stats(counts)}</div>`}
  ${appendixMarkup(job.appendix)}
  <h3 id="evidence" style="margin-top:22px">${t('原文证据','Evidence')}</h3>${cards}</div>`, true)
@@ -410,6 +412,7 @@ function showReport() {
     }
     $('#latestReport').onclick = () => openJob(job.id,job.view)
   }
+  if(past.length)$('#screenHistory').onchange=e=>openJob(job.id,job.view,job.inventoryRev,null,e.target.value)
   enableFilters(job)
   if (scroll) $('#evidence').scrollIntoView()
 }
