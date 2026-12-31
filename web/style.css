@@ -880,6 +880,11 @@ button:disabled {
   .hero .actions .outline svg {display:none}
 }
 
+.demo-notice {font-size:15px;line-height:1.7;color:#254f43}
+.demo-notice span {display:block}
+.demo-notice a {display:inline;color:#086349;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.study .demo-notice {display:flex;flex-wrap:wrap;gap:0 6px;background:#e8f4ed;border-left:3px solid var(--b);padding:11px 16px;margin-bottom:16px}
+@media print {.demo-notice {display:none !important}}
 .demo-download {display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none}
 .demo-footer {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding:28px 0 44px}
 .demo-footer p {color:var(--muted);margin:6px 0}

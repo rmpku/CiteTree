@@ -282,11 +282,11 @@ function caseStudy(atEvidence = false) {
   const names = t(['报告概览', '学者与机构', '研究主题', '原文证据', '统计口径'], ['Overview', 'Scholars & institutions', 'Topics', 'Evidence', 'Method'])
   const heading = i => `<h2 id="${reportSections[i]}"><em>0${i+1}</em>${names[i]}</h2>`
   $('#app').innerHTML = `${topBar('report')}
- <main class="study wrap" id="case">${cover()}<div class="legal">${note()}</div>
+ <main class="study wrap" id="case">${onlineDemo && !atEvidence ? demoNotice() : ''}${cover()}<div class="legal">${note()}</div>
  <div class="chapters">${names.map((s,i)=>`<button onclick="document.getElementById('${reportSections[i]}').scrollIntoView()">${s}</button>`).join('')}</div>
  ${heading(0)}${metrics()}${dashboard()}
  <div class="spot"><div><small>${t('核心发现　 /　 01','KEY FINDING　 /　 01')}</small><p>${t('算法效率贡献了 84 篇正向评价中的 40 篇。数据质量主题中有 10 篇提出局限，批判性引用占该主题的 26.3%，高于整体的 10%。','Efficiency accounts for 40 of 84 positive citations. Within data quality, 10 papers raise concerns (26.3% versus 10% overall).')}</p></div><button class="link noout" onclick="jumpEvidence('tone',2)">${t('查看批判性引文','Review criticism')} →</button></div>
- ${heading(1)}${reach()}${heading(2)}${themes()}${heading(3)}
+ ${heading(1)}${reach()}${heading(2)}${themes()}${heading(3)}${onlineDemo && atEvidence ? demoNotice() : ''}
  <p class="legal">${t('以下 8 条为 240 篇他引中的虚构节选。黄色标注引用原句，前后文用于核对判断依据。','Eight fictional excerpts from 240 external papers. Highlighting identifies the citation in context.')}</p>${evidenceTools()}<div id="evrows"></div>
  ${heading(4)}<div class="rbox method">${t('<p><b>范围与去重</b>　模拟收录 2031–2035 年的 256 篇论文。同一篇多处引用仅计一次，作者与代表作重合的 16 篇计为自引。</p><p><b>评价判定</b>　以论文的主要评价为准。明确认可贡献归为正向，仅陈述或使用方法归为中性，明确报告局限归为批判性。</p><p><b>数据说明</b>　汇总统计与 8 条演示材料用于展示报告结构，不可作为真实学术评价或申报依据。</p>','<p><b>Coverage.</b> Counts use unique papers from 2031–2035. Sixteen papers with shared authors are excluded as self-citations.</p><p><b>Classification.</b> Each paper has one primary stance. Explicit praise, descriptive use and stated limitations are coded as positive, neutral and critical.</p><p><b>Data.</b> The totals and eight excerpts are invented for demonstration and cannot substantiate real academic claims.</p>')}</div>
  <div class="rflex noout"><a href="#home">← ${t('返回首页','Home')}</a>${onlineDemo ? demoDownload() : `<button class="primary" onclick="start()">${t('分析我的论文','Analyze my papers')} →</button>`}</div></main>`

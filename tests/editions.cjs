@@ -30,13 +30,25 @@ async function check() {
         }
         await route.fulfill({path:path.join(base, isDemo?'dist/pages/demo':'web',name)})
       })
+      async function checkNotice(english=false) {
+        const notice = p.locator('.demo-notice')
+        await notice.waitFor()
+        assert.match(await notice.innerText(), english ? /analyze your own papers/ : /无法分析你的论文/)
+        assert.equal(await notice.locator('a').getAttribute('href'), english ? '../en.html#start' : '../#start')
+        await p.waitForFunction(() => {
+          const box = document.querySelector('.demo-notice').getBoundingClientRect()
+          return box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth
+        })
+      }
       await p.goto(demo)
+      await checkNotice()
       await p.locator('#home').waitFor()
       assert.equal(await p.locator('html').getAttribute('lang'),'zh-CN')
       assert.equal(await p.locator('.demo-download').first().getAttribute('href'),'https://github.com/rmpku/CiteTree/releases/latest')
       await p.locator('nav button').click()
       await p.locator('dialog .guide-start button').click()
       await p.locator('#case').waitFor()
+      await checkNotice()
       assert.equal(await p.locator('#evrows article').count(),8)
       await p.locator('.profiles button').first().click()
       assert.equal(await p.locator('#evCount').textContent(),'2 / 8')
@@ -52,7 +64,9 @@ async function check() {
       const file = await (await download).path()
       const html = await fs.readFile(file,'utf8')
       assert.equal((html.match(/<article class="rbox excerpt"/g)||[]).length,1)
+      assert.doesNotMatch(html, /下载本地版/)
       await p.goto(demo+'?lang=en#report-evidence')
+      await checkNotice(true)
       assert.equal(await p.locator('html').getAttribute('lang'),'en')
       await p.goto(demo+'#analysis')
       await p.locator('#home').waitFor()
@@ -63,6 +77,7 @@ async function check() {
       await p.locator('#home .primary').click()
       await p.locator('#stage input[name=term]').waitFor()
       await p.goto(local+'#report')
+      assert.equal(await p.locator('.demo-notice').count(),0)
       await p.locator('.reporthead .primary').click()
       await p.locator('dialog').getByText('Word',{exact:true}).waitFor()
       await p.goto(pathToFileURL(path.join(base,'dist/CiteTree.html')).href+'#report')

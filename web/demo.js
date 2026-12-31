@@ -4,10 +4,15 @@ function demoDownload() {
   return `<a class="primary demo-download" href="${releaseURL}">${icon('download',16)}${t('下载完整版','Download')}</a>`
 }
 
+function demoNotice() {
+  const setup = en ? '../en.html#start' : '../#start'
+  return `<aside class="demo-notice noout">${t('在线体验版仅展示示例报告，无法分析你的论文。','The online demo only shows sample reports.')}<span>${t('如需完整分析，建议','To analyze your own papers, ')}<a href="${setup}">${t('下载本地版','download the desktop app')} →</a></span></aside>`
+}
+
 function demoIntro() {
   return `<div class="tag">${icon('spark',16)}${t('在线体验版 · 虚拟数据','Online demo · Fictional data')}</div>
     <h1>${t('论文<b>引用分析</b>', 'Citation <b>Analysis</b>')}</h1>
-    <p>${t('用虚拟报告探索 240 篇他引的趋势，按学者和研究主题筛选 8 条示例引文。分析自己的论文请下载本地完整版。','Explore trends across 240 fictional citations and filter eight excerpts by researcher or topic. Download CiteTree to analyze your own papers.')}</p>
+    ${demoNotice()}
     <div class="actions"><a class="primary" href="#report">${t('体验交互报告','Explore report')}${icon('arrow')}</a>
     <a class="outline" href="#report-evidence">${icon('quote')}${t('查看引文','See excerpts')}</a></div>`
 }
