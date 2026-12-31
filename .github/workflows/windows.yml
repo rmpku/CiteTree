@@ -9,17 +9,16 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
           path: "CiteTree 论文引用分析"
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Start the app from outside its directory and verify the homepage
         shell: pwsh
         run: |
-          $root = Join-Path $PWD 'CiteTree 论文引用分析'
           $env:CITETREE_DATA = Join-Path $env:RUNNER_TEMP '测试数据'
           $proc = Start-Process cmd.exe -ArgumentList '/d /c call "CiteTree 论文引用分析\启动.bat"' -PassThru -NoNewWindow
           try {

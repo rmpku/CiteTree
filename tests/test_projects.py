@@ -1,6 +1,7 @@
 import base64
 import json
 from pathlib import Path
+import sys
 import tempfile
 import unittest
 from unittest.mock import Mock, patch
@@ -81,9 +82,14 @@ class ProjectTests(unittest.TestCase):
         self.assertEqual(len(restarted.tasks()), 3)
         self.assertEqual(restarted.lookup(first["id"]).project.folder, folder)
         self.assertIs(restarted.lookup(old["id"]), restarted.legacy)
-        with patch("citetree.projects.subprocess.run") as run:
-            restarted.open(first["id"])
-            self.assertEqual(run.call_args.args[0][-1], str(folder))
+        if sys.platform == "win32":
+            with patch("citetree.projects.os.startfile") as startfile:
+                restarted.open(first["id"])
+                startfile.assert_called_once_with(folder)
+        else:
+            with patch("citetree.projects.subprocess.run") as run:
+                restarted.open(first["id"])
+                self.assertEqual(run.call_args.args[0][-1], str(folder))
         restarted.archive(first["id"])
         self.assertEqual(len(restarted.tasks()), 2)
         self.assertTrue((folder.parent.parent / "已归档项目" / folder.name / "他引清单.csv").exists())

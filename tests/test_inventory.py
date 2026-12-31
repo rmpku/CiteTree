@@ -32,13 +32,13 @@ class InventoryTests(unittest.TestCase):
         self.paper = dict(title="Target")
         self.data = dict(auto=True, papers=[self.paper])
 
-    def finish(self):
-        self.store.pool.submit(lambda: None).result(15)
+    def finish(self, timeout=15):
+        self.store.pool.submit(lambda: None).result(timeout)
         return self.store.read(self.key)
 
-    def start(self):
+    def start(self, timeout=15):
         self.key = self.store.submit(self.data)
-        return self.finish()
+        return self.finish(timeout)
 
     def test_large_and_duplicates(self):
         def fetch(key, cursor, start, end):
@@ -50,7 +50,8 @@ class InventoryTests(unittest.TestCase):
             )
 
         self.fetch.side_effect = fetch
-        j = self.start()["job"]
+        # This case commits 101 pages to disk, which can exceed 15s on Windows CI.
+        j = self.start(timeout=180)["job"]
         self.assertEqual((j["count"], j["state"]), (10100, "done"))
         self.assertEqual(self.store.read(dict(self.key, offset=10000))["rows"][0]["source"], "W10000")
         self.assertEqual(self.store.read(dict(self.key, rev=3))["matches"], 100)
