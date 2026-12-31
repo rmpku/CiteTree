@@ -1,6 +1,18 @@
 # 论文引用分析使用指南
 
-[安装与启动](../README.md)
+[返回首页](../README.md)
+
+## 安装与启动
+
+[下载项目](https://github.com/rmpku/CiteTree/archive/refs/heads/main.zip)并解压。用 Codex 打开包含 `server.py` 的文件夹，发送以下请求。
+
+> 请在当前项目中创建独立环境，按 requirements.txt 安装依赖，启动 CiteTree 并打开首页。不要提交论文或调用模型进行分析。
+
+看到首页后，可先打开「示例报告」体验筛选和原文核验。macOS 用户以后可以双击「启动.command」。如果启动窗口提示缺少依赖，请让 Codex 在项目的 `.venv` 环境中重新安装依赖。
+
+在「模型设置」选择「Codex CLI」时，应用使用本机的 Codex 登录状态。若显示「未检测」，请确认本机已安装并登录 Codex CLI，再重启 CiteTree。其他模型可通过「兼容 API」接入，配置方法见[模型](#模型)。
+
+![虚拟报告概览，含他引趋势和评价倾向](overview.png)
 
 ## 分层专家库与按需增补
 

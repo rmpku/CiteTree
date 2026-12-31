@@ -41,6 +41,8 @@ reports/
 !/citetree/visuals.py
 !/citetree/workspace.py
 !/docs/guide.md
+!/docs/overview.png
+!/docs/scholars.png
 !/knowledge/README.md
 !/knowledge/build.py
 !/knowledge/computer-science.jsonl
