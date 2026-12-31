@@ -21,15 +21,11 @@
 
 ## 快速开始
 
-**[在线体验版](https://rmpku.github.io/CiteTree/demo/#report)**　无需安装。查看虚拟报告，按学者或主题筛选 8 条引文，导出 HTML 或打印为 PDF。在线版不接收论文，不调用模型。
+**[在线体验](https://rmpku.github.io/CiteTree/demo/#report)**　无需安装，即可查看示例报告、筛选引文。
 
-**本地完整版**　分析自己的论文。支持 Harness 调度、跨站全文检索、专家库增补、原文核验与跨项目缓存。
-
-**桌面预览版**　解压后打开 CiteTree，保留控制窗口，完整工作台会在浏览器中打开。已内置运行环境，无需安装 Python。
+**分析自己的论文**　下载适合你系统的本地版，解压后打开 CiteTree。
 
 [Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple 芯片](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
-
-桌面包暂未经过 Apple 公证或 Windows 发布者签名。通过 **Check releases** 查看更新，退出旧版后解压新包。
 
 **源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)，解压后双击 Windows 的 `start_windows.bat` 或 macOS 的 `start_mac.command`。[安装说明（英文）](docs/guide.md#setup)
 

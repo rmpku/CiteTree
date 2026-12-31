@@ -21,15 +21,11 @@ The report pairs the **highlighted passage** with the **original PDF page**, so 
 
 ## Quick start
 
-**[Online demo](https://rmpku.github.io/CiteTree/demo/?lang=en#report)** · Explore the fictional report, filter eight excerpts by scholar or topic, and export HTML or print to PDF. The demo accepts no papers and makes no model calls.
+**[Try it online](https://rmpku.github.io/CiteTree/demo/?lang=en#report)** · Explore a sample report and filter citations without installing anything.
 
-**Local edition** · Search for real papers, review sources, and manage projects using the Harness, researcher catalog, and cross-project PDF cache.
-
-**Desktop preview** · Extract the bundle, open CiteTree, and keep the controller window open. The full workspace opens in your browser. Python is included.
+**Analyze your own papers** · Download the app for your system, extract it and open CiteTree.
 
 [Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple silicon](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
-
-Desktop builds are not notarized by Apple or publisher-signed on Windows. Select **Check releases** to view updates, quit the previous version, then extract the new bundle.
 
 **Source edition** · [Download CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip), extract, and run `start_windows.bat` or `start_mac.command`. [Setup guide](docs/guide.md#setup)
 
