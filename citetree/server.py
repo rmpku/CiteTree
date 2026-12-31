@@ -524,14 +524,7 @@ def word_matrix(doc, matrix):
 def word(data):
     from docx.enum.text import WD_COLOR_INDEX
 
-    from docx.oxml.ns import qn
-
     d = Document()
-    # Leave Latin fonts intact and let Word substitute missing CJK fonts.
-    for name in ("Normal", "Heading 1", "Heading 2", "Title"):
-        fonts = d.styles[name].element.get_or_add_rPr().get_or_add_rFonts()
-        fonts.attrib.pop(qn("w:eastAsiaTheme"), None)
-        fonts.set(qn("w:eastAsia"), "仿宋")
     if data.get("example"):
         from docx.shared import Pt, RGBColor
 

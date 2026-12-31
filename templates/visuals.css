@@ -1,4 +1,4 @@
-.cv-board{container-type:inline-size;min-width:0;text-align:left;font:14px/1.5 CiteTreeHan, -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#173e37;font-variant-numeric:tabular-nums;--cv-line:#dfeae6;--cv-mute:#617d76;--cv-teal:#08816a}
+.cv-board{container-type:inline-size;min-width:0;text-align:left;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:#173e37;font-variant-numeric:tabular-nums;--cv-line:#dfeae6;--cv-mute:#617d76;--cv-teal:#08816a}
 .cv-board *{box-sizing:border-box}
 .cv-board svg{display:block;max-width:100%;overflow:visible}
 .cv-metrics{isolation:isolate;position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:linear-gradient(112deg,#103e3a,#075d51 56%,#0a7666);color:#fff;border-radius:15px;overflow:hidden;padding:18px 0;margin:16px 0}
@@ -23,7 +23,7 @@
 .cv-series span:before{display:inline-block;content:"";height:3px;width:15px;margin-right:6px;vertical-align:middle;background:#087e65;border-radius:5px}
 .cv-series span+span:before{background:#d79427}
 .cv-trend{width:100%;max-height:185px;margin:auto;min-height:145px}
-.cv-trend text{font:13px CiteTreeHan, system-ui;fill:#658177}
+.cv-trend text{font:13px system-ui;fill:#658177}
 .cv-mix{display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,1.08fr);gap:15px;align-items:center;flex:1;margin:10px auto;width:100%;max-width:485px}
 .cv-donut{position:relative;max-width:168px;width:100%;margin:auto}
 .cv-donut svg{width:100%}
@@ -64,7 +64,7 @@
 .cv-quotes>div+div{background:#f1f5fc;color:#36547b}
 .cv-quotes a{float:right}
 .cv-quotes span{font-size:13px;font-weight:550}
-.cv-quotes blockquote{padding:0;margin:12px 0;font:16px/1.65 CiteTreeHan, Georgia,serif;white-space:pre-wrap;border:0;background:transparent;color:#1b3937}
+.cv-quotes blockquote{padding:0;margin:12px 0;font:16px/1.65 Georgia,serif;white-space:pre-wrap;border:0;background:transparent;color:#1b3937}
 .cv-map{display:flex;align-items:center;gap:24px}
 .cv-network{width:37%;max-width:360px!important;flex:none}
 .cv-map [data-pair]{transition:opacity .18s}
