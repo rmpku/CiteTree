@@ -657,7 +657,8 @@ def open_homepage():
     print(f"Open {URL} in your browser.", flush=True)
 
 
-def main():
+def create_server():
+    """Return a configured server, or None if CiteTree already owns the port."""
     global jobs, inventories, projects
     from http.server import ThreadingHTTPServer
 
@@ -672,13 +673,20 @@ def main():
         except (OSError, ValueError):
             sys.exit(f"Cannot start CiteTree at {URL}. Check whether port 18763 is in use.")
         print(f"CiteTree is already running at {URL}", flush=True)
-        open_homepage()
-        return
+        return None
     jobs = Queue(analyze, read_pdf)
     jobs.synthesize = infer
     inventories = Inventory(jobs.root)
     jobs.inventory = inventories
     projects = Projects(jobs)
+    return server
+
+
+def main():
+    server = create_server()
+    if server is None:
+        open_homepage()
+        return
     print(URL, flush=True)
     if "--open" in sys.argv:
         open_homepage()

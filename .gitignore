@@ -109,3 +109,8 @@ reports/
 !/tests/editions.cjs
 !/web/local.js
 !/web/demo.js
+
+# Desktop build
+!/desktop.py
+!/scripts/package_desktop.py
+!/.github/workflows/desktop.yml
