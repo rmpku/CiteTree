@@ -373,9 +373,11 @@ def render(job, papers, rev, rules):
     return re.sub(r"@@(\w+)@@", lambda m: str(data[m.group(1)]), template)
 
 
-def update_profiles(queue, folder, profiles, ids, write_file, fetch, stop, selection=None):
+def update_profiles(
+    queue, folder, profiles, ids, write_file, fetch, stop, selection=None, *, prepared=False
+):
     before = set(profiles)
-    if fetch:
+    if not prepared and (fetch or selection is not None):
         for aid in ids & before:
             if profiles[aid].get("publicVersion") and selection is None:
                 continue

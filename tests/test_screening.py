@@ -258,3 +258,179 @@ class Screening(unittest.TestCase):
             self.assertEqual(lookup.call_count, 2)
             self.assertIn("h 72", (q.project.folder / "分析报告/建议人工核查清单.html").read_text())
             q.analyze.assert_not_called()
+
+    def test_conflicting_byline_names(self):
+        import csv, io
+
+        for order in [("Dana Test", "John Smith"), ("John Smith", "Dana Test")]:
+            rows = {
+                (0, str(i)): dict(kind="external", title=name, people=byline("A2", name=name))
+                for i, name in enumerate(order)
+            }
+            profiles = {"A2": dict(id="A2", display_name="Dana Test", summary_stats={"h_index": 72})}
+            job = dict(items=[])
+
+            def report():
+                group, total = bylines.build(
+                    job,
+                    rows,
+                    profiles,
+                    dict(profiles={}, min_h_index=50),
+                    {},
+                    insights.author_matches,
+                    lambda a, b: a,
+                )
+                data = bylines.render(job, group, total, {}, lambda a, b: a)[2]
+                return total, list(csv.DictReader(io.StringIO(data)))
+
+            total, data = report()
+            self.assertEqual(total["unresolvedBylines"], 2)
+            self.assertTrue(
+                all(
+                    x["author"] == x["source"] and x["h_index"] == "—" and x["unique_works"] == "1"
+                    for x in data
+                )
+            )
+            for row in rows.values():
+                row["people"]["orcids"] = ["0000-0001-0000-0001"]
+            profiles["A2"]["orcid"] = "0000-0001-0000-0001"
+            total, data = report()
+            self.assertEqual(total["authors"], 1)
+            self.assertTrue(all(x["author"] == x["source"] for x in data))
+
+    def test_direction_orcids(self):
+        a, b = "0000-0001-0000-0001", "0000-0001-0000-0002"
+        ds = [
+            dict(works={key: dict(basis="word", authors=[dict(id="A2", orcid=oid, name="Dana Test")])})
+            for key, oid in [("W33", a), ("W44", b)]
+        ]
+        for order in [ds, ds[::-1]]:
+            fields.link(order, {}, {"A2": []}, {}, {"A2": dict(orcid=a)})
+            self.assertEqual([d["intersection"] for d in ds], [1, 0])
+            fields.link(order, {}, {"A2": []}, {})
+            self.assertEqual([d["intersection"] for d in ds], [0, 0])
+        ds[1]["works"]["W44"]["authors"][0]["orcid"] = a
+        fields.link(ds, {}, {"A2": []}, {}, {"A2": dict(orcid=a)})
+        self.assertEqual([d["intersection"] for d in ds], [1, 1])
+
+    def test_recompute_intersection(self):
+        q, res = self.fixture(False)
+        rev = q.inventory.tasks()[0]["rev"]
+        with patch("citetree.discovery.author_profiles", return_value=[]), patch(
+            "citetree.discovery.openalex",
+            return_value=dict(results=[paper("W90", "Palaeography", "A2")], meta=dict(count=1)),
+        ):
+            rep = q.rescreen(
+                dict(
+                    id=res["id"],
+                    rev=rev,
+                    authorOnline=True,
+                    fieldSearch=True,
+                    researchField="Palaeography",
+                    discipline="",
+                )
+            )
+            q.pool.submit(lambda: None).result(10)
+
+        def diag(**args):
+            return q.access("/report", dict(rep, **args))["insights"]["diagnostics"]
+
+        with patch("citetree.discovery.openalex") as net:
+            self.assertEqual(diag()["directions"][0]["overlap"], 1)
+            q.inventory.control(
+                dict(
+                    id=res["id"],
+                    action="check",
+                    rev=rev,
+                    source="W2",
+                    scope=0,
+                    kind="excluded",
+                    note="test",
+                )
+            )
+            q.refresh_report(res["id"])
+            d = diag()
+            self.assertEqual(
+                (d["inventory"], d["sourceInventory"], d["directions"][0]["overlap"]), (rev + 1, rev, 0)
+            )
+            self.assertEqual(diag(rev=rev)["directions"][0]["overlap"], 1)
+            net.assert_not_called()
+
+    def test_fallback_leads(self):
+        job = dict(
+            researchField="城市热岛",
+            discipline="",
+            fieldSearch=True,
+            targets=[dict(title="Urban Heat Island")],
+        )
+
+        def search(_, p):
+            rows = (
+                [paper("W90", "Urban Heat Island", "A2")] if p["search"] == "Urban Heat Island" else []
+            )
+            return dict(results=rows, meta=dict(count=len(rows)))
+
+        with patch("citetree.fields.translations", return_value={}), patch(
+            "citetree.discovery.openalex", side_effect=search
+        ):
+            d = fields.discover(job, self.stop, [])[0]
+            self.assertEqual((d["state"], len(d["leads"]), d["returned"]), ("pending", 1, 1))
+            self.assertFalse(d["works"])
+            d = fields.discover(dict(job, targetTopics=["alpha", "beta", "gamma"]), self.stop, [])[0]
+            self.assertEqual((d["state"], d["unqueried"]), ("partial", ["Urban Heat Island"]))
+
+    def test_local_refresh(self):
+        import time
+
+        q, res = self.fixture(False)
+        now = int(time.time())
+
+        def profile(h, age):
+            return dict(
+                id="A2",
+                display_name="Dana Test",
+                summary_stats=dict(h_index=h),
+                fetchedAt=now - age * 86400,
+            )
+
+        folder = q.project.data / "补阅元数据"
+        folder.mkdir(exist_ok=True)
+        (folder / "authors.json").write_text(json.dumps({"A2": profile(72, 31)}))
+        experts.reuse(q.project, {"A2"}, {"A2": profile(45, 0)}, save=True)
+        with patch("citetree.discovery.author_profiles") as api:
+            rep = q.rescreen(dict(id=res["id"], rev=q.inventory.tasks()[0]["rev"], authorOnline=False))
+            q.pool.submit(lambda: None).result(10)
+            info = q.access("/report", rep)["insights"]
+            self.assertEqual(info["bylines"]["high"], 0)
+            self.assertIn(",45,", info["authorCSV"])
+            api.assert_not_called()
+
+    def test_access_and_analysis(self):
+        rows = {
+            (0, i): dict(kind="external", **row)
+            for i, row in enumerate(
+                [
+                    {},
+                    {},
+                    dict(status="failed", hasPDF=True),
+                    dict(status="failed", textSource="XML"),
+                    dict(status="unreadable", accessDenied=True),
+                ]
+            )
+        }
+        rows[1, 2] = rows[0, 2]
+        d = bylines.material_counts(rows)
+        self.assertEqual(
+            [
+                d[k]
+                for k in (
+                    "notAttempted",
+                    "withoutText",
+                    "pdf",
+                    "webText",
+                    "analysisFailed",
+                    "restricted",
+                )
+            ],
+            [2, 1, 1, 1, 2, 1],
+        )

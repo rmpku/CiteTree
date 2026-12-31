@@ -279,7 +279,13 @@ def compatible(aid, entry, profile):
         profile
         and author_id(profile.get("id")) == aid
         and entry["name"]
-        and discovery.norm(profile.get("display_name")) == discovery.norm(entry["name"])
+        and (
+            discovery.norm(profile.get("display_name")) == discovery.norm(entry["name"])
+            or (
+                knowledge.orcid(entry["orcid"])
+                and knowledge.orcid(entry["orcid"]) == knowledge.orcid(profile.get("orcid"))
+            )
+        )
         and not (knowledge.disagree(entry["orcid"], profile.get("orcid")))
     )
 
@@ -372,7 +378,7 @@ def prepare(
         requests.clear()
     if directions is None:
         directions = topics.discover(dict(job, fieldSearch=False), stop, [])
-    topics.link(directions, rows, people, blocked)
+    topics.link(directions, rows, people, blocked, profiles)
     if stop.is_set():
         return
     with closing(library(project)) as db:
@@ -455,7 +461,7 @@ def prepare(
     result = dict(
         sources=topics.SOURCES,
         fieldLibrarySizes=counts,
-        version="0.49",
+        version="0.50",
         inventoryRev=job.get("inventoryRev", 0),
         fieldVersion=topics.VERSION,
         directions=directions,
@@ -603,8 +609,8 @@ def coverage(job, records, profiles, config, match, data, tr, compact):
     if pending_ids:
         lines.append(
             tr(
-                f"{len(pending_ids)} 名身份待核（ORCID 冲突），已暂停履历匹配。",
-                f"{len(pending_ids)} unresolved identities (ORCID conflict). Credentials withheld.",
+                f"{len(pending_ids)} 名身份待核（姓名或 ORCID 冲突），已暂停履历匹配。",
+                f"{len(pending_ids)} unresolved identities (name or ORCID conflict). Credentials withheld.",
             )
         )
     public = data.get("knowledge")

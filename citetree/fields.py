@@ -6,7 +6,7 @@ from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from citetree import dimensions, discovery, knowledge, inventory
 
-VERSION = "fields-1"
+VERSION = "fields-2"
 SOURCES = {
     "Wikidata": ["aliases"],
     "OpenAlex": ["works", "topics", "authors"],
@@ -172,6 +172,7 @@ def discover(job, stop, previous, project=None):
         if not online:
             continue
         if budget <= 0 or stop.is_set():
+            d["unqueried"] = list(d["aliases"])
             d["state"] = "unattempted"
             continue
         term = d["name"]
@@ -203,6 +204,7 @@ def discover(job, stop, previous, project=None):
         if not terms:
             d["state"] = "ambiguous"
             continue
+        d.update(planned=terms, leads={}, returned=0)
         more = False
         for q in terms[:4]:
             if budget <= 0 or stop.is_set():
@@ -224,11 +226,25 @@ def discover(job, stop, previous, project=None):
                     }
                     data = query("OpenAlex", params, lambda: discovery.openalex("works", params))
                     prior_authors = {a["id"] for w in d["works"].values() for a in w["authors"]}
+                    trace.update(returned=len(data["results"]), filtered=defaultdict(int))
+                    d["returned"] += trace["returned"]
                     for work in data["results"]:
                         key = work["id"].split("/")[-1]
                         topics = {x["id"]: x["display_name"] for x in work.get("topics") or []}
                         basis = match(d, [work.get("title"), *topics.values()])
-                        if not basis or not re.fullmatch(r"W\d+", key) or key in d["works"]:
+                        if not re.fullmatch(r"W\d+", key) or key in d["works"]:
+                            trace["filtered"]["duplicate_or_invalid"] += 1
+                            continue
+                        if not basis:
+                            if any(
+                                exact(x, [work.get("title"), *topics.values()]) for x in d["exclude"]
+                            ):
+                                trace["filtered"]["excluded"] += 1
+                            else:
+                                trace["filtered"]["unconfirmed"] += 1
+                                d["leads"][key] = dict(
+                                    term=q, title=work.get("title") or "", topics=topics
+                                )
                             continue
                         p = inventory.authors(work)
                         d["works"][key] = dict(
@@ -272,17 +288,51 @@ def discover(job, stop, previous, project=None):
                 and d["errors"][-1].startswith("OpenAlex")
             ):
                 break
-        d["state"] = "partial" if d["errors"] or more else "complete" if d["works"] else "empty"
+        d["unqueried"] = [t for t in terms if not any(q["term"] == t for q in d["queries"])]
+        d["state"] = (
+            "partial"
+            if d["errors"] or more or (len(terms) > 4 and len({q["term"] for q in d["queries"]}) >= 4)
+            else "complete"
+            if d["works"]
+            else "pending"
+            if d["leads"]
+            else "filtered"
+            if d["returned"]
+            else "empty"
+        )
     return result
 
 
-def link(directions, rows, people, blocked):
+def link(directions, rows, people, blocked, profiles=None):
     from citetree.priority import author_id
 
+    # Compare all fields together, keeping independent conflicts away from verified bylines.
+    profiles = profiles or {}
+    observed = defaultdict(set)
+    variants = defaultdict(set)
+    registry = knowledge.registry(knowledge.fingerprint())
+    anchors = defaultdict(set)
+    for d in directions:
+        for w in d["works"].values():
+            for p in w["authors"]:
+                aid = author_id(p["id"])
+                if not aid:
+                    continue
+                if oid := knowledge.orcid(p["orcid"]):
+                    observed[aid].add(oid)
+                variants[aid].add(discovery.norm(p["name"]))
+                for raw in [
+                    profiles.get(aid, {}).get("orcid"),
+                    *[e.get("orcid") for e in people.get(aid, [])],
+                    *[v for v, _ in registry.get(aid, [])],
+                ]:
+                    if oid := knowledge.orcid(raw):
+                        anchors[aid].add(oid)
     for d in directions:
         evidence = defaultdict(list)
         independent = set()
         collisions = set()
+        rejected = set()
         identities = defaultdict(set)
         orcids = defaultdict(set)
         for key, work in d["works"].items():
@@ -290,12 +340,25 @@ def link(directions, rows, people, blocked):
                 aid = author_id(person["id"])
                 if not aid:
                     continue
+                known = anchors[aid]
+                oid = knowledge.orcid(person["orcid"])
+                if (
+                    len(known) > 1
+                    or (known and oid and oid not in known)
+                    or (len(observed[aid]) > 1 and (not known or not oid))
+                    or (len(variants[aid]) > 1 and not (known and oid in known))
+                ):
+                    rejected.add(aid)
+                    continue
                 independent.add(aid)
                 if oid := knowledge.orcid(person["orcid"]):
                     orcids[aid].add(oid)
                 identities[aid].add(discovery.norm(person["name"]))
                 if any(
-                    discovery.norm(e["name"]) != discovery.norm(person["name"])
+                    (
+                        discovery.norm(e["name"]) != discovery.norm(person["name"])
+                        and not (oid and oid == knowledge.orcid(e["orcid"]))
+                    )
                     or knowledge.disagree(e["orcid"], person["orcid"])
                     for e in people.get(aid, [])
                 ):
@@ -315,7 +378,7 @@ def link(directions, rows, people, blocked):
         excluded = collisions | set(blocked)
         d.update(
             evidence={a: v for a, v in evidence.items() if a not in excluded},
-            conflicts=sorted(collisions),
+            conflicts=sorted(collisions | rejected),
             independent=len(independent - excluded),
             intersection=len((independent - excluded) & people.keys()),
         )

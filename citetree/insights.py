@@ -169,11 +169,22 @@ def screen_authors(queue, job, snap, write_file, stop):
             previous.get("directions", []),
             queue.project,
         )
-        if not online:
-            experts.reuse(queue.project, ids - profiles.keys(), profiles)
-            knowledge.prefill(selection, profiles)
+        # Choose the freshest compatible source before deciding whether to request missing IDs.
+        shared, packaged = {}, {}
+        experts.reuse(queue.project, ids, shared)
+        knowledge.prefill(selection, packaged)
+        for aid in ids:
+            local = profiles.pop(aid, {})
+            valid = [
+                p
+                for p in (local, shared.get(aid, {}), packaged.get(aid, {}))
+                if (experts.fresh(p) or p is packaged.get(aid))
+                and all(experts.compatible(aid, e, p) for e in people[aid])
+            ]
+            if valid:
+                profiles[aid] = max(valid, key=lambda p: p.get("fetchedAt", 0))
         batches = priority.update_profiles(
-            queue, folder, profiles, ids, write_file, online, stop, selection
+            queue, folder, profiles, ids, write_file, online, stop, selection, prepared=True
         )
         directions = lookup.result()
     if stop.is_set():
@@ -303,7 +314,12 @@ def author_matches(people, profiles, config):
         orcid = people["orcids"][i]
         if a and (
             priority.author_id(a.get("id")) != aid
-            or discovery.norm(name) != discovery.norm(a.get("display_name"))
+            or (
+                discovery.norm(name) != discovery.norm(a.get("display_name"))
+                and not (
+                    knowledge.orcid(orcid) and knowledge.orcid(orcid) == knowledge.orcid(a.get("orcid"))
+                )
+            )
             or knowledge.disagree(orcid, a.get("orcid"))
         ):
             continue
@@ -401,13 +417,17 @@ def build(queue, job, records, en=False, *, preview=False):
         job = dict(job, **dict(zip(dimensions.DEFAULTS, audit["settings"])))
     if audit.get("knowledge"):
         restore_byline(records, folder)
-    config = experts.guard(
-        experts.config(config, audit),
-        experts.authors({k: r for k, r in records.items() if r.get("kind") in ("external", "unknown")})[
-            0
-        ],
-        profiles,
-    )
+    current = {k: r for k, r in records.items() if r.get("kind") in ("external", "unknown")}
+    active = experts.authors(current)[0]
+    if audit:
+        audit["sourceInventoryRev"] = audit.get("inventoryRev")
+        audit["inventoryRev"] = job.get("inventoryRev", audit.get("inventoryRev"))
+        audit["pendingProfiles"] = sorted(active.keys() - profiles.keys())
+        if audit.get("knowledge"):
+            audit["knowledge"]["conflicts"] = knowledge.conflicts(active, profiles)
+    config = experts.guard(experts.config(config, audit), active, profiles)
+    if audit.get("directions"):
+        fields.link(audit["directions"], current, active, config["conflicts"], profiles)
     items = job["items"]
     breakdown = dimensions.Breakdown()
     refs = defaultdict(dict)

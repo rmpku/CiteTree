@@ -76,6 +76,13 @@ def conflicts(people, profiles):
         ]:
             if oid := orcid(value):
                 evidence[oid].add(source)
+        names = defaultdict(set)
+        for e in entries:
+            if discovery.norm(e.get("name")):
+                names[discovery.norm(e["name"])].add(str(e.get("source") or "?"))
+        if len(names) > 1 and not (len(evidence) == 1 and all(orcid(e.get("orcid")) for e in entries)):
+            for name, sources in names.items():
+                evidence["name/" + name].update(sources)
         if len(evidence) > 1:
             result[aid] = {k: sorted(v) for k, v in sorted(evidence.items())}
     return result
@@ -140,6 +147,7 @@ def prefill(selection, profiles):
                     orcid=r["orcid"],
                     summary_stats=dict(h_index=r["h"]),
                     publicVersion=meta["version"],
+                    fetchedAt=int(datetime.fromisoformat(meta["updated"]).timestamp()),
                 )
 
 

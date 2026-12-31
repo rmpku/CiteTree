@@ -7,6 +7,16 @@ from citetree import experts, knowledge, priority
 
 
 def build(job, records, profiles, config, audit, match, tr):
+    conflicts = dict(config.get("conflicts", {}))
+    conflicts.update(
+        knowledge.conflicts(
+            experts.authors(
+                {k: v for k, v in records.items() if v.get("kind") in ("external", "unknown")}
+            )[0],
+            profiles,
+        )
+    )
+    config = dict(config, conflicts=conflicts)
     people = {}
     works = set()
     links = set()
@@ -50,7 +60,7 @@ def build(job, records, profiles, config, audit, match, tr):
                 continue
             name = p["names"][n]
             person = people.setdefault(
-                (pending, aid),
+                (pending, aid, (i, key, n) if aid in conflicts else None),
                 dict(
                     id=aid,
                     name=name,
@@ -81,7 +91,7 @@ def build(job, records, profiles, config, audit, match, tr):
                         person["date"] = knowledge.catalog()[0]["updated"][:10]
             orgs = p["institutions"][n]
             person["orgs"].update(orgs)
-            if aid in hits:
+            if aid in hits and not person["conflict"]:
                 person["credentials"].add(" · ".join(hits[aid][2:]))
             count = (1 + len(item.get("extraExcerpts", []))) if item and not pending else 0
             if (i, key) not in person["works"]:
@@ -97,6 +107,7 @@ def build(job, records, profiles, config, audit, match, tr):
                 " / ".join(orgs),
                 state,
                 count,
+                name,
             ]
     people = sorted(
         people.values(),
@@ -120,10 +131,12 @@ def build(job, records, profiles, config, audit, match, tr):
             tags.append(tr("资料待补", "Missing metrics"))
         p["tags"] = " · ".join(tags) or tr("索引署名", "Indexed")
         for d in audit.get("directions", []):
+            if p["conflict"]:
+                continue
             for source, basis, origin in d["evidence"].get(aid, []):
                 if origin == "OpenAlex" or any(k == source for i, k in p["works"]):
                     p["fields"].append(f'{d["name"]} · {basis} · {source}')
-    confirmed = [p for p in people if not p["pending"]]
+    confirmed = [p for p in people if not p["pending"] and not p["conflict"]]
     summary = dict(
         authors=len(confirmed),
         credentials=sum(bool(p["credentials"]) for p in confirmed),
@@ -131,7 +144,8 @@ def build(job, records, profiles, config, audit, match, tr):
         works=len(works),
         links=len(links),
         quotes=sum(1 + len(checked[k].get("extraExcerpts", [])) for k in links & checked.keys()),
-        pending=len(people) - len(confirmed),
+        pending=sum(p["pending"] for p in people),
+        unresolvedBylines=sum(p["conflict"] and not p["pending"] for p in people),
         missingOrg=sum(not p["orgs"] for p in confirmed),
         withEvidence=sum(bool(p["evidence"]) for p in confirmed),
     )
@@ -173,6 +187,12 @@ def render(job, people, s, audit, tr):
             + tr("筛查版 ", "Screen ")
             + audit["revision"][:10]
         )
+    if s.get("unresolvedBylines"):
+        summary += tr(" · 身份待核署名（未计入人数）", " · Unresolved bylines (excluded) ") + str(
+            s["unresolvedBylines"]
+        )
+    if audit.get("sourceInventoryRev") != audit.get("inventoryRev"):
+        summary += tr(" · 资料来源修订 ", " · Source revision ") + str(audit["sourceInventoryRev"])
     word = [dict(heading=heading, body=summary)]
     html = [
         '<style>.ct-byline table td,.ct-byline th{padding:9px 6px;border-bottom:1px solid #ddebe5;vertical-align:top;overflow-wrap:anywhere}.ct-byline th{position:sticky;top:0;background:#eef7f3}.ct-byline summary{cursor:pointer;color:#145e4e}.ct-byline details{margin:7px 0}.ct-byline caption{text-align:left;font-weight:600;padding:10px 0}.ct-byline table{min-width:620px;border-collapse:collapse}@media print{.ct-byline .byline-scroll{max-height:none!important;overflow:visible!important}.ct-byline table{min-width:0}}</style><section class="ct-coverage ct-byline"><h3>'
@@ -204,12 +224,15 @@ def render(job, people, s, audit, tr):
             "affiliation",
             "text_status",
             "link_excerpts",
+            "original_byline",
         ]
     ]
     for d in audit.get("directions", []):
         state = {
             "local": "本地匹配",
             "empty": "无匹配",
+            "pending": "方向待确认",
+            "filtered": "结果均被过滤",
             "partial": "部分完成",
             "complete": "检索完成",
             "ambiguous": "请明确含义",
@@ -224,12 +247,48 @@ def render(job, people, s, audit, tr):
             )
         )
         detail = " / ".join(dict.fromkeys([*d["aliases"], *d["branches"].values(), *d["errors"]]))
+        if d.get("returned") is not None:
+            info += tr(f' · 返回 {d["returned"]} 篇', f' · {d["returned"]} returned')
+        if d.get("conflicts"):
+            info += tr(" · 方向身份待核 ", " · Field conflicts ") + str(len(d["conflicts"]))
+        if d.get("unqueried"):
+            detail += tr(" · 未查词 ", " · Unqueried ") + ", ".join(d["unqueried"])
+        if d.get("leads") or d.get("unqueried"):
+            detail += tr(
+                " · 在任务页选择「仅补查专家」，用 原词=确认别名 重新检索", " · Use Screen authors with term=confirmed alias"
+            )
+        for wid, lead in d.get("leads", {}).items():
+            detail += (
+                tr(" · 方向待确认 ", " · Pending ")
+                + wid
+                + " / "
+                + lead["term"]
+                + " / "
+                + lead["title"]
+                + " / "
+                + ", ".join(lead["topics"].values())
+            )
         if d["state"] == "ambiguous":
             detail += tr(" · 请用 原词=明确全称 重新补查", " · Retry with term=full name")
         if d["state"] == "local":
             info = d["name"] + tr(" · 本地匹配，未独立检索", " · Local only, discovery not run")
         detail += " · " + d["updated"][:10]
         for q in d["queries"]:
+            if q.get("filtered"):
+                for reason, number in q["filtered"].items():
+                    detail += (
+                        " · "
+                        + tr(
+                            {
+                                "duplicate_or_invalid": "重复或无效",
+                                "excluded": "排除词",
+                                "unconfirmed": "待确认",
+                            }.get(reason, reason),
+                            reason,
+                        )
+                        + " "
+                        + str(number)
+                    )
             detail += f' · {q["term"]} (p.{q["page"]} +{q["new"]})'
         html.append("<details><summary>" + escape(info) + "</summary><p>" + escape(detail) + "</p>")
         for wid, w in d["works"].items():
@@ -269,11 +328,13 @@ def render(job, people, s, audit, tr):
             c = cells(p, tr)
             more = [c[7], c[8]]
             for values in p["works"].values():
-                export.append([job.get("inventoryRev"), audit.get("revision", ""), *c, *values])
-                more.append(" · ".join(str(x) for x in values[:-1] if x))
+                export.append(
+                    [job.get("inventoryRev"), audit.get("revision", ""), values[-1], *c[1:], *values]
+                )
+                more.append(" · ".join(str(x) for x in values if x))
             more = " | ".join(x for x in more if x)
             org = " / ".join(sorted(p["orgs"])) or "—"
-            status = " / ".join(sorted({v[-2] for v in p["works"].values()}))
+            status = " / ".join(sorted({v[-3] for v in p["works"].values()}))
             row = [
                 p["name"] + " · " + p["id"],
                 c[3],
@@ -316,6 +377,7 @@ def diagnostics(audit, summary, coverage, records):
         online=audit.get("online", False),
         discovery=audit.get("discovery", False),
         inventory=audit.get("inventoryRev"),
+        sourceInventory=audit.get("sourceInventoryRev", audit.get("inventoryRev")),
         summary=dict(summary, indexOnly=summary["authors"] - summary["withEvidence"]),
         coverage={
             k: coverage.get(k)
@@ -328,10 +390,7 @@ def diagnostics(audit, summary, coverage, records):
                 "pendingProfiles",
             )
         },
-        withoutText=len(
-            {w for (_, w), r in records.items() if r.get("kind") == "external"}
-            - {w for (_, w), r in records.items() if r.get("status") == "ok"}
-        ),
+        **material_counts(records),
         batches=len(batches),
         cache=log.get("cached"),
         received=sum(len(b["requested"]) - len(b["missing"]) for b in batches),
@@ -353,7 +412,55 @@ def diagnostics(audit, summary, coverage, records):
                 works=len(d["works"]),
                 authors=d["independent"],
                 overlap=d["intersection"],
+                fieldConflicts=len(d.get("conflicts", [])),
+                unqueried=len(d.get("unqueried", [])),
+                pendingWorks=len(d.get("leads", {})),
             )
             for n, d in enumerate(audit.get("directions", []), 1)
         ],
     )
+
+
+def material_counts(records):
+    from collections import defaultdict
+
+    works = defaultdict(list)
+    counts = dict(
+        notAttempted=0,
+        withoutText=0,
+        pdf=0,
+        webText=0,
+        unknownText=0,
+        restricted=0,
+        notAnalyzed=0,
+        analysisFailed=0,
+        analysisDone=0,
+    )
+    for (_, key), row in records.items():
+        if row.get("kind") == "external":
+            works[key].append(row)
+    for rows in works.values():
+        states = {r.get("status") for r in rows}
+        if any(r.get("hasPDF") for r in rows):
+            counts["pdf"] += 1
+        elif any(r.get("textSource") for r in rows):
+            counts["webText"] += 1
+        else:
+            if any(r.get("accessDenied") for r in rows):
+                counts["restricted"] += 1
+                counts["withoutText"] += 1
+            elif states & {"no_link", "unsupported", "unreadable", "missing_material"}:
+                counts["withoutText"] += 1
+            elif not any(states):
+                counts["notAttempted"] += 1
+            else:
+                counts["unknownText"] += 1
+            continue
+        counts[
+            "analysisDone"
+            if "ok" in states
+            else "analysisFailed"
+            if "failed" in states
+            else "notAnalyzed"
+        ] += 1
+    return counts
