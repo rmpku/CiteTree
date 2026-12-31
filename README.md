@@ -4,7 +4,7 @@
 
 **谁引用了你的论文？他们怎么评价你的工作？** CiteTree 是一款在本机运行的论文引用分析工具。它用 OpenAlex 检索施引论文，区分自引与他引，按学者、机构和企业整理引用，并定位 PDF 中的原句与页码。
 
-[▶ **在线体验**](https://rmpku.github.io/CiteTree/demo/)　·　[⬇️ 下载本地版](https://github.com/rmpku/CiteTree/releases/latest)　·　[🌐 项目官网](https://rmpku.github.io/CiteTree/)　·　[📖 使用指南（英文）](docs/guide.md)　·　[🚀 快速开始](#快速开始)
+[▶ **在线体验**](https://rmpku.github.io/CiteTree/demo/)　·　[⬇️ 下载本地版](https://github.com/rmpku/CiteTree/releases/latest)　·　[🌐 项目官网](https://rmpku.github.io/CiteTree/)　·　[📖 使用指南](docs/guide.md)　·　[🚀 快速开始](#快速开始)
 
 ![示例报告展示他引趋势、评价倾向、研究主题和机构分布](docs/report-preview.png)
 
@@ -27,10 +27,10 @@
 
 [Windows x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Windows-x86_64.zip) · [Mac · Apple 芯片](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-arm64.zip) · [Mac · Intel](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-macOS-x86_64.zip) · [Linux x64](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree-Linux-x86_64.tar.gz)
 
-**源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)，解压后双击 Windows 的 `start_windows.bat` 或 macOS 的 `start_mac.command`。[安装说明（英文）](docs/guide.md#setup)
+**源码版**　[下载 CiteTree.zip](https://github.com/rmpku/CiteTree/releases/latest/download/CiteTree.zip)，解压后双击 Windows 的 `start_windows.bat` 或 macOS 的 `start_mac.command`。[安装说明](docs/guide.md#setup)
 
 > [!IMPORTANT]
-> **Windows 首次打开被拦截？** 请先完整解压 ZIP。若 SmartScreen 提示「Windows 已保护你的电脑」，点击 **更多信息**，核对文件名和来源。仅在确认可信且系统提供选项时，点击 **仍要运行**。若提示恶意软件或被组织策略阻止，请停止操作。[详细说明（英文）](docs/guide.md#windows-startup)
+> **Windows 首次打开被拦截？** 请先完整解压 ZIP。若 SmartScreen 提示「Windows 已保护你的电脑」，点击 **更多信息**，核对文件名和来源。仅在确认可信且系统提供选项时，点击 **仍要运行**。若提示恶意软件或被组织策略阻止，请停止操作。[详细说明](docs/guide.md#windows-startup)
 
 > [!IMPORTANT]
 > **Mac 首次打开被拦截？** 如果双击 CiteTree 或 `start_mac.command` 后提示无法验证开发者，请先确认文件来源可信，再前往 **系统设置 → 隐私与安全 → 安全性**，找到该文件，按提示选择 **仍要打开** 并验证身份。若没有看到该选项，请再次双击启动文件后返回设置。[Apple 官方说明](https://support.apple.com/zh-cn/guide/mac-help/mh40616/mac)
